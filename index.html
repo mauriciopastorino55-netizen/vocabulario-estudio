@@ -39,8 +39,8 @@
       --gap-pill-border: rgba(124, 92, 255, 0.55);
       --gap-active-bg: rgba(34, 211, 238, 0.15);
       --gap-active-border: #22d3ee;
-      --gap-resolved-color: #fbbf24;
-      --gap-resolved-bg: rgba(251, 191, 36, 0.14);
+      --gap-resolved-color: #fde047;
+      --gap-resolved-bg: rgba(253, 224, 71, 0.14);
       --opt-bg: linear-gradient(180deg, rgba(124, 92, 255, 0.17), rgba(34, 211, 238, 0.08));
       --opt-bg-active: rgba(124, 92, 255, 0.28);
       --opt-border: rgba(124, 92, 255, 0.38);
@@ -84,8 +84,8 @@
       --gap-pill-border: rgba(91, 66, 243, 0.42);
       --gap-active-bg: rgba(8, 145, 178, 0.13);
       --gap-active-border: #0891b2;
-      --gap-resolved-color: #b45309;
-      --gap-resolved-bg: rgba(245, 158, 11, 0.14);
+      --gap-resolved-color: #ca8a04;
+      --gap-resolved-bg: rgba(202, 138, 4, 0.14);
       --opt-bg: linear-gradient(180deg, rgba(91, 66, 243, 0.09), rgba(8, 145, 178, 0.06));
       --opt-bg-active: rgba(91, 66, 243, 0.16);
       --opt-border: rgba(91, 66, 243, 0.26);
@@ -974,6 +974,37 @@
       background: var(--card-bg-hover);
     }
 
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    body.light .color-swatch {
+      border-color: rgba(15, 23, 42, 0.16);
+    }
+
+    .color-swatch:active {
+      transform: scale(0.92);
+    }
+
+    .color-swatch.active {
+      box-shadow: 0 0 0 2.5px var(--surface-elev), 0 0 0 4.5px var(--text);
+      transform: scale(1.06);
+    }
+
     /* ============ MODALES (Crear carpeta / Mover texto) ============ */
     .modal-backdrop {
       position: fixed;
@@ -1228,6 +1259,18 @@
       </div>
     </div>
 
+    <div class="seg-group">
+      <div class="slider-label"><span>Color de palabra revelada</span></div>
+      <div class="color-swatches" id="resolvedColorSwatches" role="group" aria-label="Color de palabra revelada">
+        <button type="button" class="color-swatch active" data-color="yellow" aria-label="Amarillo"></button>
+        <button type="button" class="color-swatch" data-color="amber" aria-label="Ámbar"></button>
+        <button type="button" class="color-swatch" data-color="cyan" aria-label="Cian"></button>
+        <button type="button" class="color-swatch" data-color="green" aria-label="Verde"></button>
+        <button type="button" class="color-swatch" data-color="coral" aria-label="Coral"></button>
+        <button type="button" class="color-swatch" data-color="violet" aria-label="Lila"></button>
+      </div>
+    </div>
+
     <div class="slider-group">
       <div class="slider-label">
         <span>Tamaño de texto</span>
@@ -1344,10 +1387,20 @@
 
 **Respuesta.** Sí, cada vez con más frecuencia. Mucha gente está saturada de fragmentos {{efímeros | breves | pasajeros}} que no dejan nada cuando se cierra la aplicación. Cuando descubren la tranquilidad de sostener un texto de principio a fin, sin alertas ni interrupciones, sienten un alivio inmediato.`;
 
+    const RESOLVED_COLORS = {
+      yellow: { dark: '#fde047', light: '#ca8a04' },
+      amber:  { dark: '#f59e0b', light: '#b45309' },
+      cyan:   { dark: '#22d3ee', light: '#0891b2' },
+      green:  { dark: '#4ade80', light: '#15803d' },
+      coral:  { dark: '#fb7185', light: '#be123c' },
+      violet: { dark: '#c084fc', light: '#7e22ce' }
+    };
+
     const DEFAULT_SETTINGS = {
       theme: 'dark',
       practiceMode: 'options',
       optPalette: 1,
+      resolvedColor: 'yellow',
       readerSize: 19,
       optSize: 18,
       lineHeight: 1.68,
@@ -1415,6 +1468,7 @@
     const modeDeduceBtn = document.getElementById('modeDeduceBtn');
     const optPalette1Btn = document.getElementById('optPalette1Btn');
     const optPalette2Btn = document.getElementById('optPalette2Btn');
+    const resolvedColorSwatches = document.getElementById('resolvedColorSwatches');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
     const themeLightBtn = document.getElementById('themeLightBtn');
     const readerSizeSlider = document.getElementById('readerSizeSlider');
@@ -1552,6 +1606,20 @@
       optPalette1Btn.classList.toggle('active', !isPal2);
       optPalette2Btn.classList.toggle('active', isPal2);
 
+      const colorKey = Object.prototype.hasOwnProperty.call(RESOLVED_COLORS, settings.resolvedColor)
+        ? settings.resolvedColor
+        : 'yellow';
+      const colorDef = RESOLVED_COLORS[colorKey];
+      document.body.style.setProperty('--gap-resolved-color', isLight ? colorDef.light : colorDef.dark);
+      if (resolvedColorSwatches) {
+        resolvedColorSwatches.querySelectorAll('.color-swatch').forEach(btn => {
+          const k = btn.dataset.color;
+          const def = RESOLVED_COLORS[k];
+          if (def) btn.style.backgroundColor = isLight ? def.light : def.dark;
+          btn.classList.toggle('active', k === colorKey);
+        });
+      }
+
       document.documentElement.style.setProperty('--reader-size', `${settings.readerSize}px`);
       document.documentElement.style.setProperty('--opt-size', `${settings.optSize}px`);
       document.documentElement.style.setProperty('--reader-lh', String(settings.lineHeight));
@@ -1636,6 +1704,18 @@
       saveJSON(STORE_SETTINGS_KEY, settings);
       applySettings();
     });
+
+    if (resolvedColorSwatches) {
+      resolvedColorSwatches.addEventListener('click', (e) => {
+        const btn = e.target.closest('.color-swatch');
+        if (!btn) return;
+        const key = btn.dataset.color;
+        if (!Object.prototype.hasOwnProperty.call(RESOLVED_COLORS, key)) return;
+        settings.resolvedColor = key;
+        saveJSON(STORE_SETTINGS_KEY, settings);
+        applySettings();
+      });
+    }
 
     readerSizeSlider.addEventListener('input', () => {
       settings.readerSize = Number(readerSizeSlider.value);
