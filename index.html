@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vocabulario" />
+  <title>Vocabulario</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --surface-2: #191f30;
+      --surface-elev: #141926;
+      --text: #eef2ff;
+      --muted: #8b95b0;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-bg-hover: rgba(255, 255, 255, 0.085);
+      --dock-bg: rgba(14, 18, 28, 0.96);
+      --backdrop: rgba(0, 0, 0, 0.62);
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --danger: #ff8fa3;
+      --danger-bg: rgba(255, 80, 100, 0.14);
+      --title-grad-start: #ffffff;
+      --reader-size: 19px;
+      --opt-size: 18px;
+      --reader-lh: 1.68;
+      --slide-dur: 0.30s;
+      --fade-dur: 0.24s;
+      --gap-pill-bg: rgba(255, 255, 255, 0.075);
+      --gap-pill-border: rgba(255, 255, 255, 0.16);
+      --gap-active-bg: rgba(34, 211, 238, 0.13);
+      --gap-active-border: #22d3ee;
+      --gap-resolved-color: #eef2ff;
+    }
+
+    body.light {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #edf0f7;
+      --surface-elev: #ffffff;
+      --text: #111827;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --card-bg: #ffffff;
+      --card-bg-hover: #f1f5f9;
+      --dock-bg: rgba(255, 255, 255, 0.96);
+      --backdrop: rgba(15, 23, 42, 0.38);
+      --accent: #5b42f3;
+      --accent-2: #0891b2;
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.10);
+      --title-grad-start: #0f172a;
+      --gap-pill-bg: rgba(15, 23, 42, 0.07);
+      --gap-pill-border: rgba(15, 23, 42, 0.20);
+      --gap-active-bg: rgba(8, 145, 178, 0.10);
+      --gap-active-border: #0891b2;
+      --gap-resolved-color: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 14% 14%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 46%),
+        radial-gradient(circle at 86% 86%, color-mix(in srgb, var(--accent-2) 13%, transparent), transparent 46%);
+    }
+
+    body.light .bg-glow {
+      background:
+        radial-gradient(circle at 14% 14%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 46%),
+        radial-gradient(circle at 86% 86%, color-mix(in srgb, var(--accent-2) 6%, transparent), transparent 46%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    /* ============ HOME VIEW (fiel a Flashcards) ============ */
+    .home-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      gap: 14px;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      user-select: none;
+      transition: transform var(--slide-dur) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--fade-dur) ease;
+      will-change: transform, opacity;
+    }
+
+    .home-view.slide-out-left { transform: translateX(-105%); opacity: 0; }
+    .home-view.slide-in-prep-left { transform: translateX(-105%); opacity: 0; transition: none !important; }
+    .home-view.slide-out-right { transform: translateX(105%); opacity: 0; }
+    .home-view.slide-in-prep-right { transform: translateX(105%); opacity: 0; transition: none !important; }
+
+    .home-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      min-height: 40px;
+    }
+
+    .home-header.is-root .home-title-wrap {
+      justify-content: center;
+    }
+
+    .home-header.is-root .home-header-actions {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .home-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .home-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(135deg, var(--title-grad-start) 25%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .home-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.94);
+      background: var(--card-bg-hover);
+    }
+
+    .folder-menu-wrap {
+      position: relative;
+    }
+
+    .folder-menu-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 152px;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      z-index: 40;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .folder-menu-wrap.open .folder-menu-popover {
+      display: flex;
+    }
+
+    .folder-menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .folder-menu-item:active,
+    .folder-menu-item:hover {
+      background: var(--card-bg-hover);
+    }
+
+    .folder-menu-item.is-danger {
+      color: var(--danger);
+    }
+
+    .folder-menu-item.is-danger:active,
+    .folder-menu-item.is-danger:hover {
+      background: var(--danger-bg);
+    }
+
+    .root-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0 0;
+      flex-shrink: 0;
+    }
+
+    .root-hero-art {
+      width: 96px;
+      height: 96px;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+    }
+
+    body.light .root-hero-art {
+      filter: drop-shadow(0 10px 20px rgba(15, 23, 42, 0.14));
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: -6px;
+      flex-shrink: 0;
+    }
+
+    .crumb-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      color: var(--accent-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .crumb-current {
+      color: var(--text);
+      font-weight: 600;
+      padding: 2px 4px;
+    }
+
+    .home-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-upload {
+      flex: 1;
+      border: 1px dashed color-mix(in srgb, var(--accent-2) 60%, transparent);
+      background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-folder-new {
+      border: 1px solid var(--border-strong);
+      background: var(--card-bg);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-upload:active,
+    .btn-folder-new:active {
+      transform: scale(0.98);
+    }
+
+    .deck-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .deck-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .folder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .folder-row:active {
+      transform: scale(0.99);
+      background: var(--card-bg-hover);
+    }
+
+    .folder-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .folder-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--accent-2);
+      flex-shrink: 0;
+    }
+
+    .folder-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .folder-meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .deck-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .deck-item:active {
+      transform: scale(0.99);
+      background: var(--card-bg-hover);
+    }
+
+    .deck-item.active {
+      border-color: var(--accent-2);
+      background: color-mix(in srgb, var(--accent-2) 10%, var(--card-bg));
+    }
+
+    .deck-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .deck-name {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .deck-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini {
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.95);
+    }
+
+    .btn-del {
+      background: var(--danger-bg);
+      border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14.5px;
+      padding: 28px 18px;
+      line-height: 1.5;
+    }
+
+    /* ============ STUDY VIEW (mínimo ruido, cero robo de pantalla) ============ */
+    .study-view {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      will-change: transform, opacity;
+      transition: transform var(--slide-dur) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--fade-dur) ease;
+    }
+
+    .study-view.slide-out-right { transform: translateX(105%); opacity: 0; }
+    .study-view.slide-in-prep-right { transform: translateX(105%); opacity: 0; transition: none !important; }
+
+    /* Barra fina opcional (desactivada por defecto) */
+    .thin-topbar {
+      display: none;
+      flex-shrink: 0;
+      position: relative;
+      padding: max(4px, env(safe-area-inset-top)) 16px 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      z-index: 5;
+    }
+
+    .study-view.show-topbar .thin-topbar {
+      display: flex;
+    }
+
+    .thin-topbar-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .thin-topbar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.28s ease;
+    }
+
+    /* Área de lectura continua */
+    .reader-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: max(22px, env(safe-area-inset-top)) 20px 44dvh;
+      scroll-behavior: smooth;
+    }
+
+    .study-view.show-topbar .reader-scroll {
+      padding-top: 18px;
+    }
+
+    .study-view.is-reading .reader-scroll {
+      padding-bottom: max(48px, env(safe-area-inset-bottom));
+    }
+
+    .reader-inner {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      font-size: var(--reader-size);
+      line-height: var(--reader-lh);
+      color: var(--text);
+      text-align: left;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .reader-inner h1 {
+      font-size: 1.38em;
+      font-weight: 800;
+      line-height: 1.28;
+      margin: 0 0 0.85em;
+      letter-spacing: -0.015em;
+    }
+
+    .reader-inner h2 {
+      font-size: 1.18em;
+      font-weight: 750;
+      line-height: 1.32;
+      margin: 1.3em 0 0.55em;
+    }
+
+    .reader-inner h3 {
+      font-size: 1.05em;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 1.1em 0 0.45em;
+      color: var(--muted);
+    }
+
+    .reader-inner p {
+      margin: 0 0 1.05em;
+    }
+
+    .reader-inner blockquote {
+      margin: 1em 0;
+      padding: 0.25em 0 0.25em 14px;
+      border-left: 3px solid color-mix(in srgb, var(--accent-2) 55%, transparent);
+      color: var(--muted);
+    }
+
+    .reader-inner blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Huecos en el texto */
+    .cloze-slot {
+      display: inline-block;
+      border: none;
+      background: transparent;
+      font: inherit;
+      line-height: 1.28;
+      color: inherit;
+      padding: 0.04em 0.42em;
+      margin: 0 0.06em;
+      border-radius: 0.34em;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .cloze-slot.is-pending {
+      min-width: 4.4em;
+      text-align: center;
+      background: var(--gap-pill-bg);
+      border: 1px solid var(--gap-pill-border);
+      color: transparent;
+      vertical-align: -0.02em;
+    }
+
+    .cloze-slot.is-active {
+      min-width: 4.4em;
+      text-align: center;
+      background: var(--gap-active-bg);
+      border: 1.5px solid var(--gap-active-border);
+      color: transparent;
+      vertical-align: -0.02em;
+    }
+
+    .cloze-slot.is-resolved {
+      padding: 0 0.12em;
+      margin: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--gap-resolved-color);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, var(--accent-2) 38%, transparent);
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .cloze-slot.is-resolved.is-just-filled {
+      background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+      border-radius: 0.25em;
+    }
+
+    .cloze-slot.is-reading-mode {
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-decoration: none;
+      cursor: text;
+    }
+
+    /* Panel inferior de opciones (apiladas una debajo de otra) */
+    .options-dock {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 6;
+      background: var(--dock-bg);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .study-view.is-reading .options-dock {
+      display: none;
+    }
+
+    .options-inner {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: var(--opt-size);
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.10s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.18s ease;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.985);
+      background: var(--card-bg-hover);
+    }
+
+    /* Durante la pausa de 2 s: solo subrayado fino en la elegida, sin color agresivo */
+    .options-inner.is-waiting .opt-btn {
+      pointer-events: none;
+      opacity: 0.62;
+    }
+
+    .options-inner.is-waiting .opt-btn.is-chosen {
+      opacity: 1;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: var(--text);
+    }
+
+    .dock-complete-btn {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .dock-complete-btn:active {
+      transform: scale(0.985);
+      background: var(--card-bg-hover);
+    }
+
+    /* ============ DRAWER AJUSTES (fiel a Flashcards) ============ */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 31;
+      background: var(--surface-elev);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      user-select: none;
+    }
+
+    .drawer.open {
+      transform: translateY(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 16.5px;
+      font-weight: 750;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .slider-label span:last-child {
+      color: var(--accent-2);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-2);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seg-options-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+    }
+
+    .seg-btn.active {
+      background: color-mix(in srgb, var(--accent-2) 16%, var(--card-bg));
+      border-color: var(--accent-2);
+      color: var(--text);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      background: color-mix(in srgb, var(--muted) 38%, transparent);
+      border-radius: 999px;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .switch.on {
+      background: var(--accent-2);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    .switch.on::after {
+      transform: translateX(20px);
+    }
+
+    .btn-drawer-action {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .btn-drawer-action:active {
+      transform: scale(0.985);
+      background: var(--card-bg-hover);
+    }
+
+    /* ============ MODALES (Crear carpeta / Mover texto) ============ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-title {
+      font-size: 16.5px;
+      font-weight: 750;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent-2);
+    }
+
+    .modal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .modal-list-item {
+      width: 100%;
+      text-align: left;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-list-item.is-current {
+      border-color: var(--accent-2);
+      background: color-mix(in srgb, var(--accent-2) 12%, var(--card-bg));
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 24px);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 60;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- ============ PANTALLA PRINCIPAL ============ -->
+    <section class="home-view" id="homeView">
+      <header class="home-header is-root" id="homeHeader">
+        <div class="home-title-wrap">
+          <div class="home-title" id="homeTitle">Vocabulario</div>
+        </div>
+        <div class="home-header-actions">
+          <div class="folder-menu-wrap view-hidden" id="folderMenuWrap">
+            <button type="button" class="btn-icon" id="folderMenuBtn" aria-label="Opciones de carpeta" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5" r="2"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+                <circle cx="12" cy="19" r="2"></circle>
+              </svg>
+            </button>
+            <div class="folder-menu-popover" id="folderMenuPopover" role="menu">
+              <button type="button" class="folder-menu-item" id="folderRenameBtn" role="menuitem">Renombrar</button>
+              <button type="button" class="folder-menu-item is-danger" id="folderDeleteBtn" role="menuitem">Borrar</button>
+            </div>
+          </div>
+          <button type="button" class="btn-icon" id="openSettings" aria-label="Ajustes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="root-hero" id="rootHero" aria-hidden="true">
+        <svg class="root-hero-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="vPageGrad" x1="18" y1="14" x2="102" y2="106" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#222a40"/>
+              <stop offset="100%" stop-color="#131827"/>
+            </linearGradient>
+            <linearGradient id="vPillGrad" x1="36" y1="54" x2="84" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7c5cff"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <rect x="20" y="14" width="80" height="92" rx="16" fill="url(#vPageGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+          <rect x="33" y="30" width="50" height="7" rx="3.5" fill="rgba(238,242,255,0.78)"/>
+          <rect x="33" y="48" width="12" height="7" rx="3.5" fill="rgba(165,178,208,0.5)"/>
+          <rect x="49" y="44" width="26" height="15" rx="5.5" fill="url(#vPillGrad)"/>
+          <rect x="54" y="49.5" width="16" height="4" rx="2" fill="rgba(255,255,255,0.92)"/>
+          <rect x="79" y="48" width="8" height="7" rx="3.5" fill="rgba(165,178,208,0.5)"/>
+          <rect x="50" y="61" width="24" height="2.6" rx="1.3" fill="#22d3ee" fill-opacity="0.9"/>
+          <rect x="33" y="72" width="54" height="7" rx="3.5" fill="rgba(238,242,255,0.72)"/>
+          <rect x="33" y="88" width="36" height="7" rx="3.5" fill="rgba(165,178,208,0.45)"/>
+        </svg>
+      </div>
+
+      <div class="breadcrumb view-hidden" id="folderBreadcrumb"></div>
+
+      <div class="home-actions">
+        <label class="btn-upload">
+          + Cargar archivo .md
+          <input type="file" id="mdFileInput" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden />
+        </label>
+        <button type="button" class="btn-folder-new" id="newFolderBtn">+ Carpeta</button>
+      </div>
+
+      <div class="deck-list" id="deckList"></div>
+    </section>
+
+    <!-- ============ PANTALLA DE PRÁCTICA ============ -->
+    <section class="study-view view-hidden" id="studyView">
+      <div class="thin-topbar" id="thinTopbar">
+        <span id="topbarTitle"></span>
+        <span id="topbarStats"></span>
+        <div class="thin-topbar-track">
+          <div class="thin-topbar-fill" id="topbarFill"></div>
+        </div>
+      </div>
+
+      <main class="reader-scroll" id="readerScroll">
+        <article class="reader-inner" id="readerInner"></article>
+      </main>
+
+      <div class="options-dock" id="optionsDock">
+        <div class="options-inner" id="optionsInner"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Backdrop y Drawer Ajustes -->
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <section class="drawer" id="settingsDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title">Ajustes</div>
+      <button type="button" class="btn-icon" id="closeSettings">Listo</button>
+    </div>
+
+    <div class="seg-group">
+      <div class="slider-label"><span>Tema</span></div>
+      <div class="seg-options-2">
+        <button type="button" class="seg-btn active" id="themeDarkBtn">Oscuro</button>
+        <button type="button" class="seg-btn" id="themeLightBtn">Claro</button>
+      </div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Tamaño de texto</span>
+        <span id="readerSizeVal">19 px</span>
+      </div>
+      <input type="range" id="readerSizeSlider" min="15" max="28" step="1" value="19" />
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Tamaño de opciones</span>
+        <span id="optSizeVal">18 px</span>
+      </div>
+      <input type="range" id="optSizeSlider" min="15" max="26" step="1" value="18" />
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Interlineado</span>
+        <span id="lhVal">1.68</span>
+      </div>
+      <input type="range" id="lhSlider" min="1.4" max="2.1" step="0.04" value="1.68" />
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Pausa al responder</span>
+        <span id="holdVal">2.0 s</span>
+      </div>
+      <input type="range" id="holdSlider" min="0.6" max="4.0" step="0.2" value="2.0" />
+    </div>
+
+    <div class="toggle-row" id="topbarToggleRow" role="switch" aria-checked="false" tabindex="0">
+      <span>Barra superior fina</span>
+      <div class="switch" id="topbarSwitch"></div>
+    </div>
+
+    <div class="toggle-row" id="readingToggleRow" role="switch" aria-checked="false" tabindex="0">
+      <span>Modo lectura (sin huecos)</span>
+      <div class="switch" id="readingSwitch"></div>
+    </div>
+
+    <button type="button" class="btn-drawer-action view-hidden" id="resetTextBtn">Reiniciar texto actual</button>
+  </section>
+
+  <!-- Modal Carpeta (crear / renombrar) -->
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal-card">
+      <div class="modal-title" id="folderModalTitle">Nueva carpeta</div>
+      <input type="text" class="modal-input" id="folderNameInput" maxlength="48" placeholder="Nombre de la carpeta" />
+      <div class="modal-actions">
+        <button type="button" class="btn-icon" id="folderModalCancel">Cancelar</button>
+        <button type="button" class="btn-primary" id="folderModalSave">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mover Texto -->
+  <div class="modal-backdrop" id="moveModal">
+    <div class="modal-card">
+      <div class="modal-title">Mover a carpeta</div>
+      <div class="modal-list" id="moveFolderList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-icon" id="moveModalCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    //  CONFIGURACIÓN Y ESTADO
+    // =========================================================================
+    const STORE_DOCS_KEY = 'vocab_local_docs_v1';
+    const STORE_FOLDERS_KEY = 'vocab_folders_v1';
+    const STORE_FOLDER_OVERRIDES_KEY = 'vocab_folder_overrides_v1';
+    const STORE_HIDDEN_GH_KEY = 'vocab_hidden_gh_v1';
+    const STORE_PROGRESS_KEY = 'vocab_progress_v1';
+    const STORE_SETTINGS_KEY = 'vocab_settings_v1';
+    const STORE_LAST_DOC_KEY = 'vocab_last_doc_v1';
+
+    const FALLBACK_SAMPLE_MD = `# Entrevista: Lectura lenta y atención
+
+**Pregunta.** En los últimos años usted insistió en que leer rápido no equivale a comprender mejor. ¿En qué momento empezó a notar que el ritmo de lectura estaba cambiando la forma en que pensamos?
+
+**Respuesta.** Fue un proceso {{paulatino | súbito | accidental}}, no un quiebre de un día para el otro. Cuando empecé a dar clases, los alumnos todavía sostenían la concentración durante una página completa sin buscar un estímulo externo. Hoy, en cambio, muchos recorren el texto con una especie de {{impaciencia | serenidad | indiferencia}} que les impide quedarse en una oración compleja el tiempo necesario para desarmarla.
+
+**Pregunta.** ¿Eso significa que el problema es exclusivamente tecnológico, o también hay un hábito cultural detrás?
+
+**Respuesta.** Sería demasiado cómodo culpar solo a las pantallas. El entorno digital {{acentúa | atenúa | disimula}} una tendencia que ya estaba presente: la idea de que toda actividad debe rendir de manera inmediata. Cuando alguien lee un ensayo como si fuera un resumen ejecutivo, termina pasando por alto los matices y las {{objeciones | alabanzas | repeticiones}} que el propio autor introduce para poner a prueba su tesis.
+
+**Pregunta.** ¿Qué diferencia concreta encuentra entre una lectura apresurada y una lectura atenta?
+
+**Respuesta.** En la lectura rápida uno busca confirmar lo que ya cree saber. En la lectura atenta, en cambio, hay que tolerar cierta {{incertidumbre | certeza | comodidad}} mientras el argumento se despliega. A veces una frase parece contradictoria al principio, y recién tres párrafos después se vuelve clara. Quien no soporta ese momento de duda suele abandonar el texto o reducirlo a una fórmula {{simplista | rigurosa | ambigua}}.
+
+**Pregunta.** En su libro habla de la "fricción" de las palabras. ¿A qué se refiere exactamente con esa imagen?
+
+**Respuesta.** Todo texto valioso opone una leve resistencia. No porque quiera oscurecer el sentido, sino porque evita los {{atajos | rodeos | silencios}} fáciles. Cuando una idea está bien formulada, obliga al lector a recalibrar lo que daba por sentado. Esa pequeña demora es {{fecunda | estéril | innecesaria}}: es ahí donde realmente ocurre el aprendizaje y donde el vocabulario deja de ser un ornamento para volverse una herramienta de precisión.
+
+**Pregunta.** ¿Y cómo se practica esa precisión léxica sin caer en la memorización mecánica?
+
+**Respuesta.** Nunca me funcionaron las listas aisladas. Una palabra solo se incorpora de verdad cuando la vemos {{operar | decaer | reposar}} dentro de una frase concreta, rodeada de otras que la delimitan. Por eso recomiendo volver sobre textos breves y bien escritos, como entrevistas o crónicas, y detenerse en cada término que nos resulta {{esquivo | evidente | trivial}}. Preguntarse por qué el autor eligió esa palabra y no un sinónimo cercano afina el oído mucho más rápido que consultar un diccionario al azar.
+
+**Pregunta.** ¿Qué papel juega el silencio o la pausa en ese ejercicio?
+
+**Respuesta.** Es decisivo. Después de leer una idea exigente, conviene concederse un intervalo breve antes de seguir avanzando. Sin esa pausa, los párrafos se {{superponen | separan | esclarecen}} unos sobre otros y no queda huella durable. A veces bastan dos segundos para que la frase recién armada encuentre su lugar en el conjunto.
+
+**Pregunta.** Para quien hoy siente que perdió la costumbre de leer textos largos, ¿por dónde debería empezar?
+
+**Respuesta.** Por bajar la expectativa de volumen y recuperar la {{constancia | prisa | improvisación}}. Diez minutos diarios con un texto que nos importe valen más que una maratón ocasional por obligación. La atención no es un rasgo fijo con el que se nace, sino una capacidad que se {{cultiva | hereda | descarta}} de a poco, palabra por palabra.
+
+**Pregunta.** ¿Nota alguna señal de que los lectores jóvenes estén buscando volver a ese ritmo?
+
+**Respuesta.** Sí, cada vez con más frecuencia. Mucha gente está saturada de fragmentos {{efímeros | perdurables | sólidos}} que no dejan nada cuando se cierra la aplicación. Cuando descubren la tranquilidad de sostener un texto de principio a fin, sin alertas ni interrupciones, sienten un alivio inmediato.`;
+
+    const DEFAULT_SETTINGS = {
+      theme: 'dark',
+      readerSize: 19,
+      optSize: 18,
+      lineHeight: 1.68,
+      holdSec: 2.0,
+      showTopbar: false,
+      readingMode: false
+    };
+
+    let settings = loadJSON(STORE_SETTINGS_KEY, DEFAULT_SETTINGS, true);
+    let folders = loadJSON(STORE_FOLDERS_KEY, []);
+    let localDocs = loadJSON(STORE_DOCS_KEY, []);
+    let folderOverrides = loadJSON(STORE_FOLDER_OVERRIDES_KEY, {});
+    let hiddenGhIds = loadJSON(STORE_HIDDEN_GH_KEY, []);
+    let progressMap = loadJSON(STORE_PROGRESS_KEY, {});
+    let remoteDocs = [];
+
+    let currentFolderId = null;
+    let lastFolderId = null;
+    let activeDocId = localStorage.getItem(STORE_LAST_DOC_KEY) || null;
+    let activeDoc = null;
+    let activeGaps = [];       // [{ index, correct, options }]
+    let activeGapIndex = -1;
+    let currentView = 'home';  // 'home' | 'study'
+    let isWaiting = false;
+    let waitingTimer = null;
+    let waitingStartedAt = 0;
+    let justFilledIndex = -1;
+    let isTransitioning = false;
+    let folderModalMode = 'create'; // 'create' | 'rename'
+    let moveTargetDocId = null;
+    let toastTimer = null;
+
+    // Referencias DOM
+    const themeColorMeta = document.getElementById('themeColorMeta');
+    const homeView = document.getElementById('homeView');
+    const homeHeader = document.getElementById('homeHeader');
+    const homeTitle = document.getElementById('homeTitle');
+    const rootHero = document.getElementById('rootHero');
+    const folderBreadcrumb = document.getElementById('folderBreadcrumb');
+    const folderMenuWrap = document.getElementById('folderMenuWrap');
+    const folderMenuBtn = document.getElementById('folderMenuBtn');
+    const folderRenameBtn = document.getElementById('folderRenameBtn');
+    const folderDeleteBtn = document.getElementById('folderDeleteBtn');
+    const mdFileInput = document.getElementById('mdFileInput');
+    const newFolderBtn = document.getElementById('newFolderBtn');
+    const deckList = document.getElementById('deckList');
+
+    const studyView = document.getElementById('studyView');
+    const topbarTitle = document.getElementById('topbarTitle');
+    const topbarStats = document.getElementById('topbarStats');
+    const topbarFill = document.getElementById('topbarFill');
+    const readerScroll = document.getElementById('readerScroll');
+    const readerInner = document.getElementById('readerInner');
+    const optionsDock = document.getElementById('optionsDock');
+    const optionsInner = document.getElementById('optionsInner');
+
+    const backdrop = document.getElementById('backdrop');
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const openSettingsBtn = document.getElementById('openSettings');
+    const closeSettingsBtn = document.getElementById('closeSettings');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const themeLightBtn = document.getElementById('themeLightBtn');
+    const readerSizeSlider = document.getElementById('readerSizeSlider');
+    const readerSizeVal = document.getElementById('readerSizeVal');
+    const optSizeSlider = document.getElementById('optSizeSlider');
+    const optSizeVal = document.getElementById('optSizeVal');
+    const lhSlider = document.getElementById('lhSlider');
+    const lhVal = document.getElementById('lhVal');
+    const holdSlider = document.getElementById('holdSlider');
+    const holdVal = document.getElementById('holdVal');
+    const topbarToggleRow = document.getElementById('topbarToggleRow');
+    const topbarSwitch = document.getElementById('topbarSwitch');
+    const readingToggleRow = document.getElementById('readingToggleRow');
+    const readingSwitch = document.getElementById('readingSwitch');
+    const resetTextBtn = document.getElementById('resetTextBtn');
+
+    const folderModal = document.getElementById('folderModal');
+    const folderModalTitle = document.getElementById('folderModalTitle');
+    const folderNameInput = document.getElementById('folderNameInput');
+    const folderModalCancel = document.getElementById('folderModalCancel');
+    const folderModalSave = document.getElementById('folderModalSave');
+
+    const moveModal = document.getElementById('moveModal');
+    const moveFolderList = document.getElementById('moveFolderList');
+    const moveModalCancel = document.getElementById('moveModalCancel');
+    const toastEl = document.getElementById('toast');
+
+    // =========================================================================
+    //  UTILIDADES
+    // =========================================================================
+    function loadJSON(key, fallback, mergeObj = false) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return mergeObj ? { ...fallback } : fallback;
+        const parsed = JSON.parse(raw);
+        return mergeObj ? { ...fallback, ...parsed } : parsed;
+      } catch {
+        return mergeObj ? { ...fallback } : fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+
+    function uid(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function countGapsInMarkdown(md) {
+      const m = String(md || '').match(/\{\{[^}]+\}\}/g);
+      return m ? m.length : 0;
+    }
+
+    function extractTitleFromMarkdown(md, fallbackName) {
+      const lines = String(md || '').split(/\r?\n/);
+      for (const line of lines) {
+        const m = line.match(/^#\s+(.+)$/);
+        if (m) return m[1].trim();
+      }
+      return String(fallbackName || 'Texto sin título').replace(/\.(md|markdown|txt)$/i, '').trim();
+    }
+
+    function getAllDocs() {
+      const ghVisible = remoteDocs.filter(d => !hiddenGhIds.includes(d.id)).map(d => ({
+        ...d,
+        folderId: Object.prototype.hasOwnProperty.call(folderOverrides, d.id)
+          ? folderOverrides[d.id]
+          : (d.folderId || null)
+      }));
+      return [...ghVisible, ...localDocs];
+    }
+
+    function getDocById(id) {
+      return getAllDocs().find(d => d.id === id) || null;
+    }
+
+    function getDocProgress(docId, totalGaps) {
+      const p = progressMap[docId];
+      if (!p || !Array.isArray(p.resolved)) return { resolved: new Set(), lastIndex: -1 };
+      const valid = p.resolved.filter(i => Number.isInteger(i) && i >= 0 && i < totalGaps);
+      return { resolved: new Set(valid), lastIndex: Number.isInteger(p.lastIndex) ? p.lastIndex : -1 };
+    }
+
+    function saveDocProgress(docId, resolvedSet, lastIndex) {
+      progressMap[docId] = {
+        resolved: Array.from(resolvedSet).sort((a, b) => a - b),
+        lastIndex
+      };
+      saveJSON(STORE_PROGRESS_KEY, progressMap);
+    }
+
+    // =========================================================================
+    //  AJUSTES
+    // =========================================================================
+    function applySettings() {
+      const isLight = settings.theme === 'light';
+      document.body.classList.toggle('light', isLight);
+      themeColorMeta.setAttribute('content', isLight ? '#f6f7fb' : '#090b10');
+      themeDarkBtn.classList.toggle('active', !isLight);
+      themeLightBtn.classList.toggle('active', isLight);
+
+      document.documentElement.style.setProperty('--reader-size', `${settings.readerSize}px`);
+      document.documentElement.style.setProperty('--opt-size', `${settings.optSize}px`);
+      document.documentElement.style.setProperty('--reader-lh', String(settings.lineHeight));
+
+      readerSizeSlider.value = String(settings.readerSize);
+      readerSizeVal.textContent = `${settings.readerSize} px`;
+      optSizeSlider.value = String(settings.optSize);
+      optSizeVal.textContent = `${settings.optSize} px`;
+      lhSlider.value = String(settings.lineHeight);
+      lhVal.textContent = Number(settings.lineHeight).toFixed(2);
+      holdSlider.value = String(settings.holdSec);
+      holdVal.textContent = `${Number(settings.holdSec).toFixed(1)} s`;
+
+      topbarSwitch.classList.toggle('on', !!settings.showTopbar);
+      topbarToggleRow.setAttribute('aria-checked', String(!!settings.showTopbar));
+      studyView.classList.toggle('show-topbar', !!settings.showTopbar);
+
+      readingSwitch.classList.toggle('on', !!settings.readingMode);
+      readingToggleRow.setAttribute('aria-checked', String(!!settings.readingMode));
+      studyView.classList.toggle('is-reading', !!settings.readingMode);
+
+      resetTextBtn.classList.toggle('view-hidden', currentView !== 'study' || !activeDoc);
+    }
+
+    function openSettingsDrawer() {
+      closeFolderPopover();
+      resetTextBtn.classList.toggle('view-hidden', currentView !== 'study' || !activeDoc);
+      settingsDrawer.classList.add('open');
+      settingsDrawer.setAttribute('aria-hidden', 'false');
+      backdrop.classList.add('open');
+    }
+
+    function closeSettingsDrawer() {
+      settingsDrawer.classList.remove('open');
+      settingsDrawer.setAttribute('aria-hidden', 'true');
+      backdrop.classList.remove('open');
+    }
+
+    openSettingsBtn.addEventListener('click', openSettingsDrawer);
+    closeSettingsBtn.addEventListener('click', closeSettingsDrawer);
+    backdrop.addEventListener('click', closeSettingsDrawer);
+
+    themeDarkBtn.addEventListener('click', () => {
+      settings.theme = 'dark';
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
+    themeLightBtn.addEventListener('click', () => {
+      settings.theme = 'light';
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
+
+    readerSizeSlider.addEventListener('input', () => {
+      settings.readerSize = Number(readerSizeSlider.value);
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
+    optSizeSlider.addEventListener('input', () => {
+      settings.optSize = Number(optSizeSlider.value);
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
+    lhSlider.addEventListener('input', () => {
+      settings.lineHeight = Number(lhSlider.value);
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
+    holdSlider.addEventListener('input', () => {
+      settings.holdSec = Number(holdSlider.value);
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
+
+    function toggleTopbar() {
+      settings.showTopbar = !settings.showTopbar;
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+      if (currentView === 'study' && activeDoc) updateTopbar();
+    }
+    topbarToggleRow.addEventListener('click', toggleTopbar);
+    topbarToggleRow.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleTopbar(); }
+    });
+
+    function toggleReadingMode() {
+      clearWaitingTimer();
+      settings.readingMode = !settings.readingMode;
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+      if (currentView === 'study' && activeDoc) {
+        renderDocument();
+        renderOptionsDock();
+        updateTopbar();
+        if (!settings.readingMode && activeGapIndex >= 0) {
+          requestAnimationFrame(() => scrollGapToTarget(activeGapIndex, false));
+        }
+      }
+    }
+    readingToggleRow.addEventListener('click', toggleReadingMode);
+    readingToggleRow.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleReadingMode(); }
+    });
+
+    resetTextBtn.addEventListener('click', () => {
+      if (!activeDoc) return;
+      closeSettingsDrawer();
+      resetCurrentDocProgress();
+    });
+
+    // =========================================================================
+    //  PARSER MARKDOWN + HUECOS {{correcta | distractor1 | distractor2}}
+    // =========================================================================
+    function formatInlineText(text, gapBucket) {
+      // Escapa y procesa {{...}} junto con **negrita** y *cursiva*
+      const parts = text.split(/(\{\{[^}]+\}\})/g);
+      let html = '';
+      for (const part of parts) {
+        const gm = part.match(/^\{\{([^}]+)\}\}$/);
+        if (gm) {
+          const opts = gm[1].split('|').map(s => s.trim()).filter(Boolean);
+          if (opts.length >= 1) {
+            const correct = opts[0];
+            const idx = gapBucket.length;
+            gapBucket.push({ index: idx, correct, options: opts });
+            html += `<button type="button" class="cloze-slot" data-gap="${idx}" aria-label="Hueco ${idx + 1}">${escapeHtml(correct)}</button>`;
+            continue;
+          }
+        }
+        let seg = escapeHtml(part);
+        seg = seg.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        seg = seg.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+        html += seg;
+      }
+      return html;
+    }
+
+    function parseMarkdownDocument(md) {
+      const gapBucket = [];
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      const blocks = [];
+      let paraLines = [];
+      let quoteLines = [];
+
+      function flushPara() {
+        if (!paraLines.length) return;
+        const text = paraLines.join(' ').trim();
+        if (text) blocks.push(`<p>${formatInlineText(text, gapBucket)}</p>`);
+        paraLines = [];
+      }
+
+      function flushQuote() {
+        if (!quoteLines.length) return;
+        const text = quoteLines.join(' ').trim();
+        if (text) blocks.push(`<blockquote><p>${formatInlineText(text, gapBucket)}</p></blockquote>`);
+        quoteLines = [];
+      }
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          flushPara();
+          flushQuote();
+          continue;
+        }
+        if (/^---+$/.test(line)) {
+          flushPara();
+          flushQuote();
+          continue;
+        }
+        const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          flushPara();
+          flushQuote();
+          const lvl = hMatch[1].length;
+          blocks.push(`<h${lvl}>${formatInlineText(hMatch[2].trim(), gapBucket)}</h${lvl}>`);
+          continue;
+        }
+        const qMatch = line.match(/^>\s?(.*)$/);
+        if (qMatch) {
+          flushPara();
+          quoteLines.push(qMatch[1]);
+          continue;
+        }
+        flushQuote();
+        paraLines.push(line);
+      }
+      flushPara();
+      flushQuote();
+
+      return { html: blocks.join('\n'), gaps: gapBucket };
+    }
+
+    // =========================================================================
+    //  BIBLIOTECA (REMOTO GITHUB + LOCAL + CARPETAS)
+    // =========================================================================
+    async function loadRemoteLibrary() {
+      try {
+        const res = await fetch('./textos/index.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const list = await res.json();
+        if (!Array.isArray(list)) throw new Error('Formato inválido');
+
+        // Asegurar carpetas declaradas en el índice remoto
+        const loaded = [];
+        for (const entry of list) {
+          try {
+            const tr = await fetch(entry.file, { cache: 'no-store' });
+            if (!tr.ok) continue;
+            const content = await tr.text();
+            let folderId = null;
+            if (entry.folder) {
+              let existing = folders.find(f => f.name.toLowerCase() === entry.folder.toLowerCase() && !f.parentId);
+              if (!existing) {
+                existing = { id: uid('fld'), name: entry.folder, parentId: null };
+                folders.push(existing);
+                saveJSON(STORE_FOLDERS_KEY, folders);
+              }
+              folderId = existing.id;
+            }
+            loaded.push({
+              id: entry.id,
+              name: entry.name || extractTitleFromMarkdown(content, entry.file),
+              content,
+              gapCount: countGapsInMarkdown(content),
+              folderId,
+              builtin: true
+            });
+          } catch {}
+        }
+        if (loaded.length) {
+          remoteDocs = loaded;
+        } else {
+          throw new Error('Sin textos remotos');
+        }
+      } catch {
+        // Fallback embebido (útil si se abre como file:// local sin servidor)
+        remoteDocs = [{
+          id: 'gh_entrevista-lectura-y-atencion',
+          name: 'Entrevista: Lectura lenta y atención',
+          content: FALLBACK_SAMPLE_MD,
+          gapCount: countGapsInMarkdown(FALLBACK_SAMPLE_MD),
+          folderId: null,
+          builtin: true
+        }];
+      }
+      renderHomeList();
+    }
+
+    function getFolderPath(folderId) {
+      const path = [];
+      let cur = folders.find(f => f.id === folderId);
+      const seen = new Set();
+      while (cur && !seen.has(cur.id)) {
+        seen.add(cur.id);
+        path.unshift(cur);
+        cur = cur.parentId ? folders.find(f => f.id === cur.parentId) : null;
+      }
+      return path;
+    }
+
+    function countDocsInSubtree(folderId) {
+      const childIds = folders.filter(f => f.parentId === folderId).map(f => f.id);
+      const direct = getAllDocs().filter(d => d.folderId === folderId).length;
+      return direct + childIds.reduce((sum, cid) => sum + countDocsInSubtree(cid), 0);
+    }
+
+    function closeFolderPopover() {
+      folderMenuWrap.classList.remove('open');
+      folderMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    folderMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !folderMenuWrap.classList.contains('open');
+      folderMenuWrap.classList.toggle('open', open);
+      folderMenuBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!folderMenuWrap.contains(e.target)) closeFolderPopover();
+    });
+
+    function renderHomeList() {
+      const isRoot = !currentFolderId;
+      homeHeader.classList.toggle('is-root', isRoot);
+      rootHero.classList.toggle('view-hidden', !isRoot);
+      folderMenuWrap.classList.toggle('view-hidden', isRoot);
+      folderBreadcrumb.classList.toggle('view-hidden', isRoot);
+
+      if (isRoot) {
+        homeTitle.textContent = 'Vocabulario';
+      } else {
+        const cur = folders.find(f => f.id === currentFolderId);
+        if (!cur) {
+          currentFolderId = null;
+          renderHomeList();
+          return;
+        }
+        homeTitle.textContent = cur.name;
+        const path = getFolderPath(currentFolderId);
+        folderBreadcrumb.innerHTML = '';
+        const rootBtn = document.createElement('button');
+        rootBtn.type = 'button';
+        rootBtn.className = 'crumb-btn';
+        rootBtn.textContent = 'Inicio';
+        rootBtn.addEventListener('click', () => {
+          animateFolderChange('back', () => {
+            lastFolderId = currentFolderId;
+            currentFolderId = null;
+          });
+        });
+        folderBreadcrumb.appendChild(rootBtn);
+        path.forEach((f, i) => {
+          const sep = document.createElement('span');
+          sep.textContent = '›';
+          folderBreadcrumb.appendChild(sep);
+          if (i === path.length - 1) {
+            const sp = document.createElement('span');
+            sp.className = 'crumb-current';
+            sp.textContent = f.name;
+            folderBreadcrumb.appendChild(sp);
+          } else {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'crumb-btn';
+            b.textContent = f.name;
+            b.addEventListener('click', () => {
+              animateFolderChange('back', () => {
+                lastFolderId = currentFolderId;
+                currentFolderId = f.id;
+              });
+            });
+            folderBreadcrumb.appendChild(b);
+          }
+        });
+      }
+
+      const subFolders = folders.filter(f => (f.parentId || null) === (currentFolderId || null));
+      const docsHere = getAllDocs().filter(d => (d.folderId || null) === (currentFolderId || null));
+
+      deckList.innerHTML = '';
+
+      if (!subFolders.length && !docsHere.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = isRoot
+          ? 'Todavía no hay textos. Cargá un archivo .md para empezar.'
+          : 'Esta carpeta está vacía.';
+        deckList.appendChild(empty);
+        return;
+      }
+
+      for (const fld of subFolders) {
+        const row = document.createElement('div');
+        row.className = 'folder-row';
+        const cnt = countDocsInSubtree(fld.id);
+        row.innerHTML = `
+          <div class="folder-left">
+            <svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+            <div class="folder-name">${escapeHtml(fld.name)}</div>
+          </div>
+          <div class="folder-meta">
+            <span>${cnt}</span>
+            <span>›</span>
+          </div>
+        `;
+        row.addEventListener('click', () => {
+          animateFolderChange('forward', () => {
+            lastFolderId = fld.id;
+            currentFolderId = fld.id;
+          });
+        });
+        deckList.appendChild(row);
+      }
+
+      for (const doc of docsHere) {
+        const total = doc.gapCount || countGapsInMarkdown(doc.content);
+        const prog = getDocProgress(doc.id, total);
+        const done = prog.resolved.size;
+        const item = document.createElement('div');
+        item.className = 'deck-item' + (doc.id === activeDocId ? ' active' : '');
+        const metaText = total === 0
+          ? 'Sin huecos (solo lectura)'
+          : (done > 0 ? `${total} huecos · ${done}/${total}` : `${total} huecos`);
+        item.innerHTML = `
+          <div class="deck-info">
+            <div class="deck-name">${escapeHtml(doc.name)}</div>
+            <div class="deck-meta">${escapeHtml(metaText)}</div>
+          </div>
+          <div class="deck-actions">
+            <button type="button" class="btn-mini" data-action="move">Mover</button>
+            <button type="button" class="btn-mini btn-del" data-action="del">Borrar</button>
+          </div>
+        `;
+        item.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (btn) {
+            e.stopPropagation();
+            if (btn.dataset.action === 'move') openMoveModal(doc.id);
+            if (btn.dataset.action === 'del') deleteDoc(doc);
+            return;
+          }
+          openDoc(doc.id, true);
+        });
+        deckList.appendChild(item);
+      }
+    }
+
+    function deleteDoc(doc) {
+      if (!confirm(`¿Quitar "${doc.name}" de la lista?`)) return;
+      if (doc.builtin) {
+        if (!hiddenGhIds.includes(doc.id)) hiddenGhIds.push(doc.id);
+        saveJSON(STORE_HIDDEN_GH_KEY, hiddenGhIds);
+      } else {
+        localDocs = localDocs.filter(d => d.id !== doc.id);
+        saveJSON(STORE_DOCS_KEY, localDocs);
+      }
+      if (activeDocId === doc.id) {
+        activeDocId = null;
+        activeDoc = null;
+        localStorage.removeItem(STORE_LAST_DOC_KEY);
+      }
+      renderHomeList();
+    }
+
+    function openFolderModal(mode) {
+      closeFolderPopover();
+      folderModalMode = mode;
+      if (mode === 'rename') {
+        const cur = folders.find(f => f.id === currentFolderId);
+        if (!cur) return;
+        folderModalTitle.textContent = 'Renombrar carpeta';
+        folderNameInput.value = cur.name;
+      } else {
+        folderModalTitle.textContent = 'Nueva carpeta';
+        folderNameInput.value = '';
+      }
+      folderModal.classList.add('open');
+      setTimeout(() => folderNameInput.focus(), 60);
+    }
+
+    function closeFolderModal() {
+      folderModal.classList.remove('open');
+    }
+
+    newFolderBtn.addEventListener('click', () => openFolderModal('create'));
+    folderRenameBtn.addEventListener('click', () => openFolderModal('rename'));
+    folderModalCancel.addEventListener('click', closeFolderModal);
+    folderModal.addEventListener('click', (e) => { if (e.target === folderModal) closeFolderModal(); });
+
+    function saveFolderModal() {
+      const name = folderNameInput.value.trim();
+      if (!name) return;
+      if (folderModalMode === 'rename') {
+        const cur = folders.find(f => f.id === currentFolderId);
+        if (cur) cur.name = name;
+      } else {
+        folders.push({ id: uid('fld'), name, parentId: currentFolderId || null });
+      }
+      saveJSON(STORE_FOLDERS_KEY, folders);
+      closeFolderModal();
+      renderHomeList();
+    }
+
+    folderModalSave.addEventListener('click', saveFolderModal);
+    folderNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveFolderModal();
+      if (e.key === 'Escape') closeFolderModal();
+    });
+
+    folderDeleteBtn.addEventListener('click', () => {
+      closeFolderPopover();
+      const cur = folders.find(f => f.id === currentFolderId);
+      if (!cur) return;
+      if (!confirm(`¿Borrar la carpeta "${cur.name}"? Los textos dentro volverán al nivel anterior.`)) return;
+      const parentId = cur.parentId || null;
+      folders.forEach(f => { if (f.parentId === cur.id) f.parentId = parentId; });
+      localDocs.forEach(d => { if (d.folderId === cur.id) d.folderId = parentId; });
+      saveJSON(STORE_DOCS_KEY, localDocs);
+      remoteDocs.forEach(d => {
+        const effective = Object.prototype.hasOwnProperty.call(folderOverrides, d.id)
+          ? folderOverrides[d.id]
+          : d.folderId;
+        if (effective === cur.id) folderOverrides[d.id] = parentId;
+      });
+      saveJSON(STORE_FOLDER_OVERRIDES_KEY, folderOverrides);
+      folders = folders.filter(f => f.id !== cur.id);
+      saveJSON(STORE_FOLDERS_KEY, folders);
+      animateFolderChange('back', () => {
+        lastFolderId = null;
+        currentFolderId = parentId;
+      });
+    });
+
+    function openMoveModal(docId) {
+      const doc = getDocById(docId);
+      if (!doc) return;
+      moveTargetDocId = docId;
+      moveFolderList.innerHTML = '';
+
+      const options = [{ id: null, label: 'Inicio (raíz)' }];
+      function appendTree(parentId, depth) {
+        const children = folders.filter(f => (f.parentId || null) === parentId);
+        for (const c of children) {
+          options.push({ id: c.id, label: `${'— '.repeat(depth)}${c.name}` });
+          appendTree(c.id, depth + 1);
+        }
+      }
+      appendTree(null, 0);
+
+      for (const opt of options) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'modal-list-item' + ((doc.folderId || null) === opt.id ? ' is-current' : '');
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          if (doc.builtin) {
+            folderOverrides[doc.id] = opt.id;
+            saveJSON(STORE_FOLDER_OVERRIDES_KEY, folderOverrides);
+          } else {
+            const target = localDocs.find(d => d.id === doc.id);
+            if (target) target.folderId = opt.id;
+            saveJSON(STORE_DOCS_KEY, localDocs);
+          }
+          moveModal.classList.remove('open');
+          renderHomeList();
+        });
+        moveFolderList.appendChild(btn);
+      }
+      moveModal.classList.add('open');
+    }
+
+    moveModalCancel.addEventListener('click', () => moveModal.classList.remove('open'));
+    moveModal.addEventListener('click', (e) => { if (e.target === moveModal) moveModal.classList.remove('open'); });
+
+    function importMarkdownText(name, content) {
+      const cleanName = extractTitleFromMarkdown(content, name);
+      const doc = {
+        id: uid('loc'),
+        name: cleanName,
+        content,
+        gapCount: countGapsInMarkdown(content),
+        folderId: currentFolderId || null,
+        builtin: false
+      };
+      localDocs.unshift(doc);
+      saveJSON(STORE_DOCS_KEY, localDocs);
+      renderHomeList();
+      showToast(`Cargado: ${cleanName}`);
+      return doc;
+    }
+
+    mdFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        importMarkdownText(file.name, text);
+      } catch {
+        showToast('No se pudo leer el archivo');
+      } finally {
+        mdFileInput.value = '';
+      }
+    });
+
+    // =========================================================================
+    //  PRÁCTICA Y NAVEGACIÓN ENTRE HUECOS
+    // =========================================================================
+    function clearWaitingTimer() {
+      if (waitingTimer) {
+        clearTimeout(waitingTimer);
+        waitingTimer = null;
+      }
+      isWaiting = false;
+    }
+
+    function openDoc(docId, animate = true) {
+      const doc = getDocById(docId);
+      if (!doc) return;
+      clearWaitingTimer();
+      activeDocId = doc.id;
+      activeDoc = doc;
+      localStorage.setItem(STORE_LAST_DOC_KEY, doc.id);
+
+      const parsed = parseMarkdownDocument(doc.content);
+      activeGaps = parsed.gaps;
+      readerInner.innerHTML = parsed.html;
+      justFilledIndex = -1;
+
+      const prog = getDocProgress(doc.id, activeGaps.length);
+      activeGapIndex = findNextPendingIndex(-1, prog.resolved);
+      if (activeGapIndex === -1 && activeGaps.length > 0 && prog.resolved.size < activeGaps.length) {
+        activeGapIndex = 0;
+      }
+
+      renderDocument();
+      renderOptionsDock();
+      updateTopbar();
+      showStudyView(animate);
+
+      if (!settings.readingMode && activeGapIndex >= 0) {
+        setTimeout(() => scrollGapToTarget(activeGapIndex, false), 90);
+      } else {
+        readerScroll.scrollTop = 0;
+      }
+    }
+
+    function findNextPendingIndex(fromIndex, resolvedSet) {
+      for (let i = fromIndex + 1; i < activeGaps.length; i++) {
+        if (!resolvedSet.has(i)) return i;
+      }
+      for (let i = 0; i <= fromIndex && i < activeGaps.length; i++) {
+        if (!resolvedSet.has(i)) return i;
+      }
+      return -1;
+    }
+
+    function findPrevIndex(fromIndex) {
+      if (!activeGaps.length) return -1;
+      if (fromIndex <= 0) return 0;
+      return fromIndex - 1;
+    }
+
+    function renderDocument() {
+      if (!activeDoc) return;
+      const prog = getDocProgress(activeDoc.id, activeGaps.length);
+      const slots = readerInner.querySelectorAll('.cloze-slot');
+      slots.forEach(slot => {
+        const idx = Number(slot.dataset.gap);
+        const gap = activeGaps[idx];
+        if (!gap) return;
+        slot.textContent = gap.correct;
+        slot.classList.remove('is-pending', 'is-active', 'is-resolved', 'is-just-filled', 'is-reading-mode');
+        if (settings.readingMode) {
+          slot.classList.add('is-reading-mode');
+        } else if (prog.resolved.has(idx)) {
+          slot.classList.add('is-resolved');
+          if (idx === justFilledIndex) slot.classList.add('is-just-filled');
+        } else if (idx === activeGapIndex) {
+          slot.classList.add('is-active');
+        } else {
+          slot.classList.add('is-pending');
+        }
+      });
+    }
+
+    function updateTopbar() {
+      if (!activeDoc) return;
+      const total = activeGaps.length;
+      const prog = getDocProgress(activeDoc.id, total);
+      const done = prog.resolved.size;
+      const remaining = Math.max(0, total - done);
+      topbarTitle.textContent = activeDoc.name;
+      if (total === 0) {
+        topbarStats.textContent = 'Solo lectura';
+        topbarFill.style.width = '100%';
+      } else {
+        const currentNum = activeGapIndex >= 0 ? activeGapIndex + 1 : total;
+        topbarStats.textContent = remaining > 0
+          ? `${currentNum} / ${total} · faltan ${remaining}`
+          : `${total} / ${total}`;
+        topbarFill.style.width = `${Math.round((done / total) * 100)}%`;
+      }
+    }
+
+    function renderOptionsDock() {
+      optionsInner.classList.remove('is-waiting');
+      optionsInner.innerHTML = '';
+
+      if (settings.readingMode || !activeDoc) return;
+
+      if (activeGaps.length === 0) {
+        optionsDock.style.display = 'none';
+        return;
+      }
+      optionsDock.style.display = '';
+
+      const prog = getDocProgress(activeDoc.id, activeGaps.length);
+      if (activeGapIndex < 0 || prog.resolved.size >= activeGaps.length) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dock-complete-btn';
+        btn.textContent = 'Volver a practicar';
+        btn.addEventListener('click', resetCurrentDocProgress);
+        optionsInner.appendChild(btn);
+        return;
+      }
+
+      const gap = activeGaps[activeGapIndex];
+      const shuffled = shuffle(gap.options);
+      shuffled.forEach(optText => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = optText;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          chooseOption(btn);
+        });
+        optionsInner.appendChild(btn);
+      });
+    }
+
+    function scrollGapToTarget(idx, smooth = true) {
+      const slot = readerInner.querySelector(`.cloze-slot[data-gap="${idx}"]`);
+      if (!slot) return;
+      const scRect = readerScroll.getBoundingClientRect();
+      const slRect = slot.getBoundingClientRect();
+      const targetOffset = scRect.height * 0.32;
+      const desiredTop = readerScroll.scrollTop + (slRect.top - scRect.top) - targetOffset;
+      readerScroll.scrollTo({
+        top: Math.max(0, desiredTop),
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+    }
+
+    function chooseOption(btnEl) {
+      if (isWaiting || !activeDoc || activeGapIndex < 0) return;
+      const prog = getDocProgress(activeDoc.id, activeGaps.length);
+      prog.resolved.add(activeGapIndex);
+      justFilledIndex = activeGapIndex;
+      saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
+
+      // Rellena siempre con la palabra correcta (neutro, sin verde/rojo)
+      renderDocument();
+      updateTopbar();
+
+      // Marca sutil únicamente con subrayado fino la opción elegida
+      isWaiting = true;
+      waitingStartedAt = Date.now();
+      optionsInner.classList.add('is-waiting');
+      btnEl.classList.add('is-chosen');
+
+      const holdMs = Math.max(400, Math.round(settings.holdSec * 1000));
+      waitingTimer = setTimeout(() => {
+        advanceAfterAnswer();
+      }, holdMs);
+    }
+
+    function advanceAfterAnswer() {
+      if (!isWaiting && waitingTimer === null) return;
+      clearWaitingTimer();
+      justFilledIndex = -1;
+      if (!activeDoc) return;
+      const prog = getDocProgress(activeDoc.id, activeGaps.length);
+      const nextIdx = findNextPendingIndex(activeGapIndex, prog.resolved);
+      activeGapIndex = nextIdx;
+      saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
+      renderDocument();
+      renderOptionsDock();
+      updateTopbar();
+      if (activeGapIndex >= 0) {
+        requestAnimationFrame(() => scrollGapToTarget(activeGapIndex, true));
+      }
+    }
+
+    function resetCurrentDocProgress() {
+      if (!activeDoc) return;
+      clearWaitingTimer();
+      justFilledIndex = -1;
+      saveDocProgress(activeDoc.id, new Set(), 0);
+      activeGapIndex = activeGaps.length ? 0 : -1;
+      renderDocument();
+      renderOptionsDock();
+      updateTopbar();
+      if (activeGapIndex >= 0 && !settings.readingMode) {
+        requestAnimationFrame(() => scrollGapToTarget(activeGapIndex, true));
+      } else {
+        readerScroll.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Tocar un hueco en el texto salta a él (si estaba resuelto, lo reabre)
+    readerInner.addEventListener('click', (e) => {
+      if (settings.readingMode || !activeDoc) return;
+      if (isWaiting) {
+        e.stopPropagation();
+        advanceAfterAnswer();
+        return;
+      }
+      const slot = e.target.closest('.cloze-slot');
+      if (!slot) return;
+      const idx = Number(slot.dataset.gap);
+      if (!Number.isInteger(idx)) return;
+      const prog = getDocProgress(activeDoc.id, activeGaps.length);
+      if (prog.resolved.has(idx)) {
+        prog.resolved.delete(idx);
+      }
+      activeGapIndex = idx;
+      justFilledIndex = -1;
+      saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
+      renderDocument();
+      renderOptionsDock();
+      updateTopbar();
+      requestAnimationFrame(() => scrollGapToTarget(activeGapIndex, true));
+    });
+
+    // Durante la pausa de 2 s, tocar cualquier parte de la pantalla avanza antes
+    studyView.addEventListener('click', (e) => {
+      if (!isWaiting) return;
+      // Evita que el mismo clic que disparó chooseOption avance inmediatamente
+      if (Date.now() - waitingStartedAt < 80) return;
+      if (settingsDrawer.classList.contains('open')) return;
+      e.stopPropagation();
+      advanceAfterAnswer();
+    }, true);
+
+    // =========================================================================
+    //  TRANSICIONES DE VISTA Y GESTOS TÁCTILES (TAL CUAL FLASHCARDS)
+    // =========================================================================
+    function showHomeView(fromSwipe = false) {
+      clearWaitingTimer();
+      currentView = 'home';
+      studyView.classList.add('view-hidden');
+      homeView.classList.remove('view-hidden');
+      if (fromSwipe) {
+        homeView.classList.add('slide-in-prep-left');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            homeView.classList.remove('slide-in-prep-left');
+          });
+        });
+      }
+      renderHomeList();
+      applySettings();
+    }
+
+    function showStudyView(fromSwipe = false) {
+      currentView = 'study';
+      homeView.classList.add('view-hidden');
+      studyView.classList.remove('view-hidden');
+      if (fromSwipe) {
+        studyView.classList.add('slide-in-prep-right');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            studyView.classList.remove('slide-in-prep-right');
+          });
+        });
+      }
+      applySettings();
+    }
+
+    function animateFolderChange(direction, updateFn) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      const outCls = direction === 'back' ? 'slide-out-right' : 'slide-out-left';
+      const prepCls = direction === 'back' ? 'slide-in-prep-left' : 'slide-in-prep-right';
+      homeView.classList.add(outCls);
+      setTimeout(() => {
+        updateFn();
+        homeView.classList.remove(outCls);
+        homeView.classList.add(prepCls);
+        renderHomeList();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            homeView.classList.remove(prepCls);
+            setTimeout(() => { isTransitioning = false; }, 190);
+          });
+        });
+      }, 150);
+    }
+
+    // Swipe → en práctica: arrastre 1:1 para volver al menú principal
+    let sTouchX = 0;
+    let sTouchY = 0;
+    let sLastX = 0;
+    let sLastTime = 0;
+    let sVx = 0;
+    let sDragMode = null; // null | 'home' | 'scroll'
+
+    studyView.addEventListener('touchstart', (e) => {
+      if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      sTouchX = sLastX = t.clientX;
+      sTouchY = t.clientY;
+      sLastTime = Date.now();
+      sVx = 0;
+      sDragMode = null;
+    }, { passive: true });
+
+    studyView.addEventListener('touchmove', (e) => {
+      if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - sTouchX;
+      const dy = t.clientY - sTouchY;
+      const now = Date.now();
+      const dt = Math.max(8, now - sLastTime);
+      sVx = 0.65 * ((t.clientX - sLastX) / dt) + 0.35 * sVx;
+      sLastX = t.clientX;
+      sLastTime = now;
+
+      if (sDragMode === null) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          sDragMode = 'home';
+          studyView.style.transition = 'none';
+        } else {
+          sDragMode = 'scroll';
+        }
+      }
+
+      if (sDragMode !== 'home') return;
+      e.preventDefault();
+      studyView.style.transform = `translateX(${Math.max(0, dx)}px)`;
+    }, { passive: false });
+
+    function finishStudySwipe(e) {
+      if (sDragMode !== 'home') {
+        sDragMode = null;
+        return;
+      }
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sTouchX;
+      const commit = dx > 75 || sVx > 0.4;
+      const snapMs = 190;
+      isTransitioning = true;
+      studyView.style.transition = `transform ${snapMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+
+      if (commit) {
+        studyView.style.transform = 'translateX(108%)';
+        setTimeout(() => {
+          studyView.style.transition = 'none';
+          studyView.style.transform = '';
+          void studyView.offsetWidth;
+          studyView.style.transition = '';
+          showHomeView(true);
+          sDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      } else {
+        studyView.style.transform = 'translateX(0)';
+        setTimeout(() => {
+          studyView.style.transition = '';
+          studyView.style.transform = '';
+          sDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+      }
+    }
+
+    studyView.addEventListener('touchend', finishStudySwipe, { passive: true });
+    studyView.addEventListener('touchcancel', finishStudySwipe, { passive: true });
+
+    // Swipe → / ← en inicio (carpetas y volver al último texto)
+    let hTouchX = 0;
+    let hTouchY = 0;
+
+    homeView.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      hTouchX = e.changedTouches[0].clientX;
+      hTouchY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    homeView.addEventListener('touchend', (e) => {
+      if (
+        isTransitioning ||
+        settingsDrawer.classList.contains('open') ||
+        folderModal.classList.contains('open') ||
+        moveModal.classList.contains('open')
+      ) return;
+      const dx = e.changedTouches[0].clientX - hTouchX;
+      const dy = e.changedTouches[0].clientY - hTouchY;
+      if (Math.abs(dx) <= 55 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+
+      if (dx > 0 && currentFolderId) {
+        animateFolderChange('back', () => {
+          lastFolderId = currentFolderId;
+          const cur = folders.find(f => f.id === currentFolderId);
+          currentFolderId = cur ? (cur.parentId || null) : null;
+        });
+        return;
+      }
+
+      if (dx < 0) {
+        if (!currentFolderId && lastFolderId && folders.some(f => f.id === lastFolderId)) {
+          animateFolderChange('forward', () => {
+            currentFolderId = lastFolderId;
+          });
+          return;
+        }
+        const targetId = activeDoc ? activeDoc.id : activeDocId;
+        if (targetId && getDocById(targetId)) {
+          isTransitioning = true;
+          homeView.classList.add('slide-out-left');
+          setTimeout(() => {
+            homeView.classList.remove('slide-out-left');
+            openDoc(targetId, true);
+            isTransitioning = false;
+          }, 160);
+        }
+      }
+    }, { passive: true });
+
+    // Atajos de teclado en PC (sin costo visual en celular)
+    document.addEventListener('keydown', (e) => {
+      if (folderModal.classList.contains('open') || moveModal.classList.contains('open')) return;
+      if (settingsDrawer.classList.contains('open')) {
+        if (e.key === 'Escape') closeSettingsDrawer();
+        return;
+      }
+      if (currentView !== 'study' || !activeDoc) return;
+      if (e.key === 'Escape') {
+        showHomeView(true);
+        return;
+      }
+      if (isWaiting && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        advanceAfterAnswer();
+        return;
+      }
+      if (settings.readingMode || isWaiting) return;
+      if (e.key === '1' || e.key === '2' || e.key === '3') {
+        const btns = optionsInner.querySelectorAll('.opt-btn');
+        const idx = Number(e.key) - 1;
+        if (btns[idx]) btns[idx].click();
+      } else if (e.key === 'ArrowRight' && activeGaps.length) {
+        const prog = getDocProgress(activeDoc.id, activeGaps.length);
+        const nxt = findNextPendingIndex(activeGapIndex, prog.resolved);
+        if (nxt >= 0) {
+          activeGapIndex = nxt;
+          renderDocument();
+          renderOptionsDock();
+          updateTopbar();
+          scrollGapToTarget(activeGapIndex, true);
+        }
+      } else if (e.key === 'ArrowLeft' && activeGaps.length) {
+        const prev = findPrevIndex(activeGapIndex);
+        if (prev >= 0) {
+          activeGapIndex = prev;
+          const prog = getDocProgress(activeDoc.id, activeGaps.length);
+          prog.resolved.delete(prev);
+          saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
+          renderDocument();
+          renderOptionsDock();
+          updateTopbar();
+          scrollGapToTarget(activeGapIndex, true);
+        }
+      }
+    });
+
+    // =========================================================================
+    //  FILE HANDLERS & SHARE TARGET (ANDROID PWA)
+    // =========================================================================
+    async function checkSharedFile() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('load_shared') === '1' && 'caches' in window) {
+        try {
+          const cache = await caches.open('vocab-shared-files-v1');
+          const res = await cache.match('./shared-file');
+          if (res) {
+            const data = await res.json();
+            await cache.delete('./shared-file');
+            history.replaceState({}, '', './index.html');
+            if (data && data.text) {
+              const doc = importMarkdownText(data.name || 'Texto compartido.md', data.text);
+              openDoc(doc.id, false);
+            }
+          }
+        } catch {}
+      }
+    }
+
+    if ('launchQueue' in window) {
+      window.launchQueue.setConsumer(async (launchParams) => {
+        if (!launchParams.files || !launchParams.files.length) return;
+        for (const handle of launchParams.files) {
+          try {
+            const file = await handle.getFile();
+            const text = await file.text();
+            const doc = importMarkdownText(file.name, text);
+            openDoc(doc.id, false);
+          } catch {}
+        }
+      });
+    }
+
+    // =========================================================================
+    //  INICIALIZACIÓN Y SERVICE WORKER
+    // =========================================================================
+    applySettings();
+    renderHomeList();
+    loadRemoteLibrary().then(() => checkSharedFile());
+
+    if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
