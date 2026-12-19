@@ -649,9 +649,10 @@
     /* Huecos en el texto */
     .cloze-slot {
       display: inline-block;
-      border: none;
+      border: 1.5px solid transparent;
       background: transparent;
       font: inherit;
+      font-weight: 600;
       line-height: 1.28;
       color: inherit;
       padding: 0.04em 0.42em;
@@ -668,7 +669,7 @@
       min-width: 4.4em;
       text-align: center;
       background: var(--gap-pill-bg);
-      border: 1px solid var(--gap-pill-border);
+      border: 1.5px solid var(--gap-pill-border);
       color: transparent;
       vertical-align: -0.02em;
     }
@@ -683,26 +684,36 @@
     }
 
     .cloze-slot.is-resolved {
-      padding: 0 0.12em;
+      padding: 0 0.08em;
       margin: 0;
+      min-width: 0;
       background: transparent;
-      border: 1px solid transparent;
+      border: none;
       color: var(--gap-resolved-color);
       font-weight: 600;
       text-decoration: none;
     }
 
+    /* Durante la pausa de resolución conserva la geometría exacta del hueco: cero saltos de línea */
     .cloze-slot.is-resolved.is-just-filled {
+      min-width: 4.4em;
+      text-align: center;
+      padding: 0.04em 0.42em;
+      margin: 0 0.06em;
+      border: 1.5px solid transparent;
+      vertical-align: -0.02em;
       background: var(--gap-resolved-bg);
-      border-radius: 0.26em;
+      border-radius: 0.34em;
     }
 
     .cloze-slot.is-reading-mode {
       padding: 0;
       margin: 0;
+      min-width: 0;
       background: transparent;
       border: none;
       color: inherit;
+      font-weight: inherit;
       text-decoration: none;
       cursor: text;
     }
