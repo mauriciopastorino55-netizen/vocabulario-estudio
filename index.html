@@ -730,6 +730,32 @@
       text-decoration-color: var(--text);
     }
 
+    /* Referencias semánticas en modo Deducir (sobrias, sin aspecto de botón) */
+    .cue-item {
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--text) 4%, transparent);
+      color: color-mix(in srgb, var(--text) 82%, transparent);
+      font-size: var(--opt-size);
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .options-inner.is-waiting .cue-item {
+      opacity: 0.55;
+    }
+
+    .home-mode-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .dock-complete-btn {
       width: 100%;
       background: var(--card-bg);
@@ -1111,6 +1137,11 @@
         <button type="button" class="btn-folder-new" id="newFolderBtn">+ Carpeta</button>
       </div>
 
+      <div class="home-mode-bar" role="group" aria-label="Modo de práctica">
+        <button type="button" class="seg-btn active" id="homeModeOptionsBtn">Opciones</button>
+        <button type="button" class="seg-btn" id="homeModeDeduceBtn">Deducir</button>
+      </div>
+
       <div class="deck-list" id="deckList"></div>
     </section>
 
@@ -1147,6 +1178,14 @@
       <div class="seg-options-2">
         <button type="button" class="seg-btn active" id="themeDarkBtn">Oscuro</button>
         <button type="button" class="seg-btn" id="themeLightBtn">Claro</button>
+      </div>
+    </div>
+
+    <div class="seg-group">
+      <div class="slider-label"><span>Modo de práctica</span></div>
+      <div class="seg-options-2">
+        <button type="button" class="seg-btn active" id="modeOptionsBtn">Opciones</button>
+        <button type="button" class="seg-btn" id="modeDeduceBtn">Deducir</button>
       </div>
     </div>
 
@@ -1268,6 +1307,7 @@
 
     const DEFAULT_SETTINGS = {
       theme: 'dark',
+      practiceMode: 'options',
       readerSize: 19,
       optSize: 18,
       lineHeight: 1.68,
@@ -1296,6 +1336,7 @@
     let waitingStartedAt = 0;
     let justFilledIndex = -1;
     let isTransitioning = false;
+    let suppressNextClick = false;
     let folderModalMode = 'create'; // 'create' | 'rename'
     let moveTargetDocId = null;
     let toastTimer = null;
@@ -1328,6 +1369,10 @@
     const settingsDrawer = document.getElementById('settingsDrawer');
     const openSettingsBtn = document.getElementById('openSettings');
     const closeSettingsBtn = document.getElementById('closeSettings');
+    const homeModeOptionsBtn = document.getElementById('homeModeOptionsBtn');
+    const homeModeDeduceBtn = document.getElementById('homeModeDeduceBtn');
+    const modeOptionsBtn = document.getElementById('modeOptionsBtn');
+    const modeDeduceBtn = document.getElementById('modeDeduceBtn');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
     const themeLightBtn = document.getElementById('themeLightBtn');
     const readerSizeSlider = document.getElementById('readerSizeSlider');
@@ -1454,6 +1499,12 @@
       themeDarkBtn.classList.toggle('active', !isLight);
       themeLightBtn.classList.toggle('active', isLight);
 
+      const isDeduce = settings.practiceMode === 'deduce';
+      homeModeOptionsBtn.classList.toggle('active', !isDeduce);
+      homeModeDeduceBtn.classList.toggle('active', isDeduce);
+      modeOptionsBtn.classList.toggle('active', !isDeduce);
+      modeDeduceBtn.classList.toggle('active', isDeduce);
+
       document.documentElement.style.setProperty('--reader-size', `${settings.readerSize}px`);
       document.documentElement.style.setProperty('--opt-size', `${settings.optSize}px`);
       document.documentElement.style.setProperty('--reader-lh', String(settings.lineHeight));
@@ -1506,6 +1557,27 @@
       saveJSON(STORE_SETTINGS_KEY, settings);
       applySettings();
     });
+
+    function setPracticeMode(mode, notify = false) {
+      if (settings.practiceMode === mode) return;
+      clearWaitingTimer();
+      justFilledIndex = -1;
+      settings.practiceMode = mode;
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+      if (currentView === 'study' && activeDoc && !settings.readingMode) {
+        renderDocument();
+        renderOptionsDock();
+      }
+      if (notify) {
+        showToast(mode === 'deduce' ? 'Modo deducir' : 'Modo opciones');
+      }
+    }
+
+    homeModeOptionsBtn.addEventListener('click', () => setPracticeMode('options'));
+    homeModeDeduceBtn.addEventListener('click', () => setPracticeMode('deduce'));
+    modeOptionsBtn.addEventListener('click', () => setPracticeMode('options'));
+    modeDeduceBtn.addEventListener('click', () => setPracticeMode('deduce'));
 
     readerSizeSlider.addEventListener('input', () => {
       settings.readerSize = Number(readerSizeSlider.value);
@@ -2146,7 +2218,21 @@
       }
 
       const gap = activeGaps[activeGapIndex];
-      const shuffled = shuffle(gap.options);
+      const distractors = gap.options.slice(1);
+
+      if (settings.practiceMode === 'deduce') {
+        const cues = shuffle(distractors);
+        cues.forEach(cueText => {
+          const item = document.createElement('div');
+          item.className = 'cue-item';
+          item.textContent = cueText;
+          optionsInner.appendChild(item);
+        });
+        return;
+      }
+
+      const pickedDistractors = shuffle(distractors).slice(0, 2);
+      const shuffled = shuffle([gap.correct, ...pickedDistractors]);
       shuffled.forEach(optText => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2196,6 +2282,26 @@
       }, holdMs);
     }
 
+    function revealDeduceAnswer() {
+      if (isWaiting || !activeDoc || activeGapIndex < 0) return;
+      const prog = getDocProgress(activeDoc.id, activeGaps.length);
+      prog.resolved.add(activeGapIndex);
+      justFilledIndex = activeGapIndex;
+      saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
+
+      renderDocument();
+      updateTopbar();
+
+      isWaiting = true;
+      waitingStartedAt = Date.now();
+      optionsInner.classList.add('is-waiting');
+
+      const holdMs = Math.max(400, Math.round(settings.holdSec * 1000));
+      waitingTimer = setTimeout(() => {
+        advanceAfterAnswer();
+      }, holdMs);
+    }
+
     function advanceAfterAnswer() {
       if (!isWaiting && waitingTimer === null) return;
       clearWaitingTimer();
@@ -2229,29 +2335,49 @@
       }
     }
 
-    // Tocar un hueco en el texto salta a él (si estaba resuelto, lo reabre)
-    readerInner.addEventListener('click', (e) => {
-      if (settings.readingMode || !activeDoc) return;
+    // Tocar un hueco en el texto salta a él; en modo Deducir, tocar el texto revela la palabra
+    readerScroll.addEventListener('click', (e) => {
+      if (suppressNextClick || settings.readingMode || !activeDoc) return;
       if (isWaiting) {
         e.stopPropagation();
         advanceAfterAnswer();
         return;
       }
       const slot = e.target.closest('.cloze-slot');
-      if (!slot) return;
-      const idx = Number(slot.dataset.gap);
-      if (!Number.isInteger(idx)) return;
-      const prog = getDocProgress(activeDoc.id, activeGaps.length);
-      if (prog.resolved.has(idx)) {
-        prog.resolved.delete(idx);
+      if (slot) {
+        const idx = Number(slot.dataset.gap);
+        if (Number.isInteger(idx)) {
+          if (settings.practiceMode === 'deduce' && idx === activeGapIndex) {
+            revealDeduceAnswer();
+            return;
+          }
+          const prog = getDocProgress(activeDoc.id, activeGaps.length);
+          if (prog.resolved.has(idx)) {
+            prog.resolved.delete(idx);
+          }
+          activeGapIndex = idx;
+          justFilledIndex = -1;
+          saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
+          renderDocument();
+          renderOptionsDock();
+          updateTopbar();
+          requestAnimationFrame(() => scrollGapToTarget(activeGapIndex, true));
+          return;
+        }
       }
-      activeGapIndex = idx;
-      justFilledIndex = -1;
-      saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
-      renderDocument();
-      renderOptionsDock();
-      updateTopbar();
-      requestAnimationFrame(() => scrollGapToTarget(activeGapIndex, true));
+      if (settings.practiceMode === 'deduce' && activeGapIndex >= 0) {
+        revealDeduceAnswer();
+      }
+    });
+
+    // En modo Deducir, tocar el panel inferior también revela por comodidad del pulgar
+    optionsDock.addEventListener('click', (e) => {
+      if (suppressNextClick || settings.readingMode || !activeDoc || settings.practiceMode !== 'deduce') return;
+      if (e.target.closest('.dock-complete-btn')) return;
+      if (isWaiting) return;
+      if (activeGapIndex >= 0) {
+        revealDeduceAnswer();
+      }
     });
 
     // Durante la pausa de 2 s, tocar cualquier parte de la pantalla avanza antes
@@ -2319,13 +2445,13 @@
       }, 150);
     }
 
-    // Swipe → en práctica: arrastre 1:1 para volver al menú principal
+    // Swipe → en práctica: volver al menú principal; Swipe ←: alternar Opciones / Deducir
     let sTouchX = 0;
     let sTouchY = 0;
     let sLastX = 0;
     let sLastTime = 0;
     let sVx = 0;
-    let sDragMode = null; // null | 'home' | 'scroll'
+    let sDragMode = null; // null | 'home' | 'toggle-mode' | 'scroll'
 
     studyView.addEventListener('touchstart', (e) => {
       if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
@@ -2353,28 +2479,53 @@
         if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
           sDragMode = 'home';
           studyView.style.transition = 'none';
+        } else if (dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.35 && !settings.readingMode) {
+          sDragMode = 'toggle-mode';
+          studyView.style.transition = 'none';
         } else {
           sDragMode = 'scroll';
         }
       }
 
-      if (sDragMode !== 'home') return;
-      e.preventDefault();
-      studyView.style.transform = `translateX(${Math.max(0, dx)}px)`;
+      if (sDragMode === 'home') {
+        e.preventDefault();
+        studyView.style.transform = `translateX(${Math.max(0, dx)}px)`;
+      } else if (sDragMode === 'toggle-mode') {
+        e.preventDefault();
+        studyView.style.transform = `translateX(${Math.min(0, dx) * 0.16}px)`;
+      }
     }, { passive: false });
 
     function finishStudySwipe(e) {
-      if (sDragMode !== 'home') {
+      if (sDragMode !== 'home' && sDragMode !== 'toggle-mode') {
         sDragMode = null;
         return;
       }
+      const mode = sDragMode;
+      suppressNextClick = true;
+      setTimeout(() => { suppressNextClick = false; }, 100);
       const t = e.changedTouches[0];
       const dx = t.clientX - sTouchX;
-      const commit = dx > 75 || sVx > 0.4;
       const snapMs = 190;
       isTransitioning = true;
       studyView.style.transition = `transform ${snapMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
 
+      if (mode === 'toggle-mode') {
+        const commitToggle = dx < -65 || sVx < -0.4;
+        studyView.style.transform = 'translateX(0)';
+        if (commitToggle) {
+          setPracticeMode(settings.practiceMode === 'deduce' ? 'options' : 'deduce', true);
+        }
+        setTimeout(() => {
+          studyView.style.transition = '';
+          studyView.style.transform = '';
+          sDragMode = null;
+          isTransitioning = false;
+        }, snapMs);
+        return;
+      }
+
+      const commit = dx > 75 || sVx > 0.4;
       if (commit) {
         studyView.style.transform = 'translateX(108%)';
         setTimeout(() => {
@@ -2468,6 +2619,11 @@
         return;
       }
       if (settings.readingMode || isWaiting) return;
+      if (settings.practiceMode === 'deduce' && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        revealDeduceAnswer();
+        return;
+      }
       if (e.key === '1' || e.key === '2' || e.key === '3') {
         const btns = optionsInner.querySelectorAll('.opt-btn');
         const idx = Number(e.key) - 1;
