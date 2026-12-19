@@ -35,9 +35,9 @@
       --reader-lh: 1.68;
       --slide-dur: 0.30s;
       --fade-dur: 0.24s;
-      --gap-pill-bg: rgba(255, 255, 255, 0.075);
-      --gap-pill-border: rgba(255, 255, 255, 0.16);
-      --gap-active-bg: rgba(34, 211, 238, 0.13);
+      --gap-pill-bg: rgba(124, 92, 255, 0.09);
+      --gap-pill-border: rgba(124, 92, 255, 0.55);
+      --gap-active-bg: rgba(34, 211, 238, 0.15);
       --gap-active-border: #22d3ee;
       --gap-resolved-color: #fbbf24;
       --gap-resolved-bg: rgba(251, 191, 36, 0.14);
@@ -80,9 +80,9 @@
       --danger: #dc2626;
       --danger-bg: rgba(220, 38, 38, 0.10);
       --title-grad-start: #0f172a;
-      --gap-pill-bg: rgba(15, 23, 42, 0.07);
-      --gap-pill-border: rgba(15, 23, 42, 0.20);
-      --gap-active-bg: rgba(8, 145, 178, 0.10);
+      --gap-pill-bg: rgba(91, 66, 243, 0.08);
+      --gap-pill-border: rgba(91, 66, 243, 0.42);
+      --gap-active-bg: rgba(8, 145, 178, 0.13);
       --gap-active-border: #0891b2;
       --gap-resolved-color: #b45309;
       --gap-resolved-bg: rgba(245, 158, 11, 0.14);
@@ -652,9 +652,10 @@
       appearance: none;
       -webkit-appearance: none;
       border: none;
+      border-radius: 4px;
       background-color: transparent;
       background-repeat: no-repeat;
-      background-position: 0 100%;
+      background-position: 0 86%;
       font: inherit;
       font-weight: inherit;
       line-height: inherit;
@@ -663,7 +664,7 @@
       padding: 0;
       margin: 0;
       cursor: pointer;
-      transition: color 0.18s ease;
+      transition: color 0.18s ease, background-color 0.18s ease;
       user-select: none;
       -webkit-user-select: none;
       -webkit-box-decoration-break: clone;
@@ -672,24 +673,28 @@
 
     .cloze-slot.is-pending {
       color: transparent;
+      background-color: var(--gap-pill-bg);
       background-image: linear-gradient(var(--gap-pill-border), var(--gap-pill-border));
-      background-size: 100% 1.5px;
+      background-size: 100% 2px;
     }
 
     .cloze-slot.is-active {
       color: transparent;
-      background-image: linear-gradient(var(--gap-active-border), var(--gap-active-border));
-      background-size: 100% 2px;
+      background-color: var(--gap-active-bg);
+      background-image: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background-size: 100% 2.5px;
     }
 
     .cloze-slot.is-resolved,
     .cloze-slot.is-resolved.is-just-filled {
       color: var(--gap-resolved-color);
+      background-color: transparent;
       background-image: none;
     }
 
     .cloze-slot.is-reading-mode {
       color: inherit;
+      background-color: transparent;
       background-image: none;
       cursor: text;
     }
