@@ -39,7 +39,27 @@
       --gap-pill-border: rgba(255, 255, 255, 0.16);
       --gap-active-bg: rgba(34, 211, 238, 0.13);
       --gap-active-border: #22d3ee;
-      --gap-resolved-color: #eef2ff;
+      --gap-resolved-color: #fbbf24;
+      --gap-resolved-bg: rgba(251, 191, 36, 0.14);
+      --opt-bg: linear-gradient(180deg, rgba(124, 92, 255, 0.17), rgba(34, 211, 238, 0.08));
+      --opt-bg-active: rgba(124, 92, 255, 0.28);
+      --opt-border: rgba(124, 92, 255, 0.38);
+      --opt-text: #eef2ff;
+      --dock-border: rgba(124, 92, 255, 0.26);
+      --cue-bg: rgba(34, 211, 238, 0.08);
+      --cue-border: rgba(34, 211, 238, 0.22);
+      --cue-text: #bae6fd;
+    }
+
+    body.opt-palette-2 {
+      --opt-bg: linear-gradient(180deg, rgba(251, 191, 36, 0.14), rgba(217, 119, 6, 0.07));
+      --opt-bg-active: rgba(251, 191, 36, 0.24);
+      --opt-border: rgba(251, 191, 36, 0.34);
+      --opt-text: #fef3c7;
+      --dock-border: rgba(251, 191, 36, 0.24);
+      --cue-bg: rgba(251, 191, 36, 0.07);
+      --cue-border: rgba(251, 191, 36, 0.20);
+      --cue-text: #fde68a;
     }
 
     body.light {
@@ -64,7 +84,27 @@
       --gap-pill-border: rgba(15, 23, 42, 0.20);
       --gap-active-bg: rgba(8, 145, 178, 0.10);
       --gap-active-border: #0891b2;
-      --gap-resolved-color: #111827;
+      --gap-resolved-color: #b45309;
+      --gap-resolved-bg: rgba(245, 158, 11, 0.14);
+      --opt-bg: linear-gradient(180deg, rgba(91, 66, 243, 0.09), rgba(8, 145, 178, 0.06));
+      --opt-bg-active: rgba(91, 66, 243, 0.16);
+      --opt-border: rgba(91, 66, 243, 0.26);
+      --opt-text: #1e1b4b;
+      --dock-border: rgba(91, 66, 243, 0.18);
+      --cue-bg: rgba(8, 145, 178, 0.08);
+      --cue-border: rgba(8, 145, 178, 0.22);
+      --cue-text: #155e75;
+    }
+
+    body.light.opt-palette-2 {
+      --opt-bg: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(217, 119, 6, 0.06));
+      --opt-bg-active: rgba(245, 158, 11, 0.22);
+      --opt-border: rgba(217, 119, 6, 0.30);
+      --opt-text: #78350f;
+      --dock-border: rgba(217, 119, 6, 0.20);
+      --cue-bg: rgba(245, 158, 11, 0.08);
+      --cue-border: rgba(217, 119, 6, 0.22);
+      --cue-text: #92400e;
     }
 
     * {
@@ -648,15 +688,13 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--gap-resolved-color);
-      text-decoration: underline;
-      text-decoration-color: color-mix(in srgb, var(--accent-2) 38%, transparent);
-      text-underline-offset: 4px;
-      text-decoration-thickness: 1.5px;
+      font-weight: 600;
+      text-decoration: none;
     }
 
     .cloze-slot.is-resolved.is-just-filled {
-      background: color-mix(in srgb, var(--accent-2) 10%, transparent);
-      border-radius: 0.25em;
+      background: var(--gap-resolved-bg);
+      border-radius: 0.26em;
     }
 
     .cloze-slot.is-reading-mode {
@@ -675,7 +713,7 @@
       position: relative;
       z-index: 6;
       background: var(--dock-bg);
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--dock-border);
       padding: 12px 16px max(16px, env(safe-area-inset-bottom));
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -698,9 +736,9 @@
 
     .opt-btn {
       width: 100%;
-      background: var(--card-bg);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      color: var(--opt-text);
       border-radius: 13px;
       padding: 13px 16px;
       font-size: var(--opt-size);
@@ -713,7 +751,7 @@
 
     .opt-btn:active {
       transform: scale(0.985);
-      background: var(--card-bg-hover);
+      background: var(--opt-bg-active);
     }
 
     /* Durante la pausa de 2 s: solo subrayado fino en la elegida, sin color agresivo */
@@ -727,7 +765,7 @@
       text-decoration: underline;
       text-underline-offset: 4px;
       text-decoration-thickness: 1.5px;
-      text-decoration-color: var(--text);
+      text-decoration-color: var(--opt-text);
     }
 
     /* Referencias semánticas en modo Deducir (sobrias, sin aspecto de botón) */
@@ -735,8 +773,9 @@
       width: 100%;
       padding: 8px 14px;
       border-radius: 11px;
-      background: color-mix(in srgb, var(--text) 4%, transparent);
-      color: color-mix(in srgb, var(--text) 82%, transparent);
+      background: var(--cue-bg);
+      border: 1px solid var(--cue-border);
+      color: var(--cue-text);
       font-size: var(--opt-size);
       font-weight: 500;
       line-height: 1.25;
@@ -1189,6 +1228,14 @@
       </div>
     </div>
 
+    <div class="seg-group">
+      <div class="slider-label"><span>Paleta de opciones</span></div>
+      <div class="seg-options-2">
+        <button type="button" class="seg-btn active" id="optPalette1Btn">1</button>
+        <button type="button" class="seg-btn" id="optPalette2Btn">2</button>
+      </div>
+    </div>
+
     <div class="slider-group">
       <div class="slider-label">
         <span>Tamaño de texto</span>
@@ -1308,6 +1355,7 @@
     const DEFAULT_SETTINGS = {
       theme: 'dark',
       practiceMode: 'options',
+      optPalette: 1,
       readerSize: 19,
       optSize: 18,
       lineHeight: 1.68,
@@ -1373,6 +1421,8 @@
     const homeModeDeduceBtn = document.getElementById('homeModeDeduceBtn');
     const modeOptionsBtn = document.getElementById('modeOptionsBtn');
     const modeDeduceBtn = document.getElementById('modeDeduceBtn');
+    const optPalette1Btn = document.getElementById('optPalette1Btn');
+    const optPalette2Btn = document.getElementById('optPalette2Btn');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
     const themeLightBtn = document.getElementById('themeLightBtn');
     const readerSizeSlider = document.getElementById('readerSizeSlider');
@@ -1505,6 +1555,11 @@
       modeOptionsBtn.classList.toggle('active', !isDeduce);
       modeDeduceBtn.classList.toggle('active', isDeduce);
 
+      const isPal2 = Number(settings.optPalette) === 2;
+      document.body.classList.toggle('opt-palette-2', isPal2);
+      optPalette1Btn.classList.toggle('active', !isPal2);
+      optPalette2Btn.classList.toggle('active', isPal2);
+
       document.documentElement.style.setProperty('--reader-size', `${settings.readerSize}px`);
       document.documentElement.style.setProperty('--opt-size', `${settings.optSize}px`);
       document.documentElement.style.setProperty('--reader-lh', String(settings.lineHeight));
@@ -1578,6 +1633,17 @@
     homeModeDeduceBtn.addEventListener('click', () => setPracticeMode('deduce'));
     modeOptionsBtn.addEventListener('click', () => setPracticeMode('options'));
     modeDeduceBtn.addEventListener('click', () => setPracticeMode('deduce'));
+
+    optPalette1Btn.addEventListener('click', () => {
+      settings.optPalette = 1;
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
+    optPalette2Btn.addEventListener('click', () => {
+      settings.optPalette = 2;
+      saveJSON(STORE_SETTINGS_KEY, settings);
+      applySettings();
+    });
 
     readerSizeSlider.addEventListener('input', () => {
       settings.readerSize = Number(readerSizeSlider.value);
