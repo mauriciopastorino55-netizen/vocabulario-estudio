@@ -1692,26 +1692,26 @@
     //  PARSER MARKDOWN + HUECOS {{correcta | distractor1 | distractor2}}
     // =========================================================================
     function formatInlineText(text, gapBucket) {
-      // Escapa y procesa {{...}} junto con **negrita** y *cursiva*
-      const parts = text.split(/(\{\{[^}]+\}\})/g);
-      let html = '';
-      for (const part of parts) {
-        const gm = part.match(/^\{\{([^}]+)\}\}$/);
-        if (gm) {
-          const opts = gm[1].split('|').map(s => s.trim()).filter(Boolean);
-          if (opts.length >= 1) {
-            const correct = opts[0];
-            const idx = gapBucket.length;
-            gapBucket.push({ index: idx, correct, options: opts });
-            html += `<button type="button" class="cloze-slot" data-gap="${idx}" aria-label="Hueco ${idx + 1}">${escapeHtml(correct)}</button>`;
-            continue;
-          }
-        }
-        let seg = escapeHtml(part);
-        seg = seg.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        seg = seg.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
-        html += seg;
-      }
+      // 1) Extrae {{...}} a placeholders neutros para que **negrita** y *cursiva* que envuelven huecos funcionen
+      const slots = [];
+      const withPlaceholders = text.replace(/\{\{([^}]+)\}\}/g, (full, inner) => {
+        const opts = inner.split('|').map(s => s.trim()).filter(Boolean);
+        if (!opts.length) return full;
+        const correct = opts[0];
+        const idx = gapBucket.length;
+        gapBucket.push({ index: idx, correct, options: opts });
+        const token = `\u0000CLOZE_${slots.length}\u0000`;
+        slots.push(`<button type="button" class="cloze-slot" data-gap="${idx}" aria-label="Hueco ${idx + 1}">${escapeHtml(correct)}</button>`);
+        return token;
+      });
+
+      // 2) Escapa HTML y renderiza **negrita** y *cursiva* sobre el bloque completo
+      let html = escapeHtml(withPlaceholders);
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+
+      // 3) Restaura los huecos dentro de <strong>/<em> manteniendo font: inherit (cero saltos de línea)
+      html = html.replace(/\u0000CLOZE_(\d+)\u0000/g, (_, n) => slots[Number(n)] || '');
       return html;
     }
 
