@@ -760,16 +760,14 @@
       max-width: calc(100% - 16px);
       padding: 6px 13px;
       border-radius: 10px;
-      background: color-mix(in srgb, var(--cue-bg) 88%, var(--bg));
+      background: linear-gradient(var(--cue-bg), var(--cue-bg)), var(--surface-elev);
       border: 1px solid var(--cue-border);
       color: var(--cue-text);
       font-size: calc(var(--opt-size) * 0.92);
       font-weight: 500;
       line-height: 1.28;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       pointer-events: none;
       user-select: none;
       -webkit-user-select: none;
