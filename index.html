@@ -699,7 +699,7 @@
       cursor: text;
     }
 
-    /* Panel inferior de opciones (apiladas una debajo de otra) */
+    /* Panel inferior de pistas (apiladas una debajo de otra) */
     .options-dock {
       flex-shrink: 0;
       position: relative;
@@ -726,44 +726,10 @@
       gap: 8px;
     }
 
-    .opt-btn {
-      width: 100%;
-      background: var(--opt-bg);
-      border: 1px solid var(--opt-border);
-      color: var(--opt-text);
-      border-radius: 13px;
-      padding: 13px 16px;
-      font-size: var(--opt-size);
-      font-weight: 600;
-      line-height: 1.25;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.10s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.18s ease;
-    }
-
-    .opt-btn:active {
-      transform: scale(0.985);
-      background: var(--opt-bg-active);
-    }
-
-    /* Durante la pausa de 2 s: solo subrayado fino en la elegida, sin color agresivo */
-    .options-inner.is-waiting .opt-btn {
-      pointer-events: none;
-      opacity: 0.62;
-    }
-
-    .options-inner.is-waiting .opt-btn.is-chosen {
-      opacity: 1;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      text-decoration-thickness: 1.5px;
-      text-decoration-color: var(--opt-text);
-    }
-
-    /* Referencias semánticas en modo Deducir (sobrias, sin aspecto de botón) */
+    /* Pistas breves / referencias semánticas */
     .cue-item {
       width: 100%;
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 11px;
       background: var(--cue-bg);
       border: 1px solid var(--cue-border);
@@ -778,13 +744,6 @@
 
     .options-inner.is-waiting .cue-item {
       opacity: 0.55;
-    }
-
-    .home-mode-bar {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      flex-shrink: 0;
     }
 
     .dock-complete-btn {
@@ -1199,11 +1158,6 @@
         <button type="button" class="btn-folder-new" id="newFolderBtn">+ Carpeta</button>
       </div>
 
-      <div class="home-mode-bar" role="group" aria-label="Modo de práctica">
-        <button type="button" class="seg-btn active" id="homeModeOptionsBtn">Opciones</button>
-        <button type="button" class="seg-btn" id="homeModeDeduceBtn">Deducir</button>
-      </div>
-
       <div class="deck-list" id="deckList"></div>
     </section>
 
@@ -1244,15 +1198,7 @@
     </div>
 
     <div class="seg-group">
-      <div class="slider-label"><span>Modo de práctica</span></div>
-      <div class="seg-options-2">
-        <button type="button" class="seg-btn active" id="modeOptionsBtn">Opciones</button>
-        <button type="button" class="seg-btn" id="modeDeduceBtn">Deducir</button>
-      </div>
-    </div>
-
-    <div class="seg-group">
-      <div class="slider-label"><span>Paleta de opciones</span></div>
+      <div class="slider-label"><span>Paleta de pistas</span></div>
       <div class="seg-options-2">
         <button type="button" class="seg-btn active" id="optPalette1Btn">1</button>
         <button type="button" class="seg-btn" id="optPalette2Btn">2</button>
@@ -1281,7 +1227,7 @@
 
     <div class="slider-group">
       <div class="slider-label">
-        <span>Tamaño de opciones</span>
+        <span>Tamaño de pistas</span>
         <span id="optSizeVal">18 px</span>
       </div>
       <input type="range" id="optSizeSlider" min="15" max="26" step="1" value="18" />
@@ -1398,7 +1344,6 @@
 
     const DEFAULT_SETTINGS = {
       theme: 'dark',
-      practiceMode: 'options',
       optPalette: 1,
       resolvedColor: 'yellow',
       readerSize: 19,
@@ -1462,10 +1407,6 @@
     const settingsDrawer = document.getElementById('settingsDrawer');
     const openSettingsBtn = document.getElementById('openSettings');
     const closeSettingsBtn = document.getElementById('closeSettings');
-    const homeModeOptionsBtn = document.getElementById('homeModeOptionsBtn');
-    const homeModeDeduceBtn = document.getElementById('homeModeDeduceBtn');
-    const modeOptionsBtn = document.getElementById('modeOptionsBtn');
-    const modeDeduceBtn = document.getElementById('modeDeduceBtn');
     const optPalette1Btn = document.getElementById('optPalette1Btn');
     const optPalette2Btn = document.getElementById('optPalette2Btn');
     const resolvedColorSwatches = document.getElementById('resolvedColorSwatches');
@@ -1595,12 +1536,6 @@
       themeDarkBtn.classList.toggle('active', !isLight);
       themeLightBtn.classList.toggle('active', isLight);
 
-      const isDeduce = settings.practiceMode === 'deduce';
-      homeModeOptionsBtn.classList.toggle('active', !isDeduce);
-      homeModeDeduceBtn.classList.toggle('active', isDeduce);
-      modeOptionsBtn.classList.toggle('active', !isDeduce);
-      modeDeduceBtn.classList.toggle('active', isDeduce);
-
       const isPal2 = Number(settings.optPalette) === 2;
       document.body.classList.toggle('opt-palette-2', isPal2);
       optPalette1Btn.classList.toggle('active', !isPal2);
@@ -1672,27 +1607,6 @@
       saveJSON(STORE_SETTINGS_KEY, settings);
       applySettings();
     });
-
-    function setPracticeMode(mode, notify = false) {
-      if (settings.practiceMode === mode) return;
-      clearWaitingTimer();
-      justFilledIndex = -1;
-      settings.practiceMode = mode;
-      saveJSON(STORE_SETTINGS_KEY, settings);
-      applySettings();
-      if (currentView === 'study' && activeDoc && !settings.readingMode) {
-        renderDocument();
-        renderOptionsDock();
-      }
-      if (notify) {
-        showToast(mode === 'deduce' ? 'Modo deducir' : 'Modo opciones');
-      }
-    }
-
-    homeModeOptionsBtn.addEventListener('click', () => setPracticeMode('options'));
-    homeModeDeduceBtn.addEventListener('click', () => setPracticeMode('deduce'));
-    modeOptionsBtn.addEventListener('click', () => setPracticeMode('options'));
-    modeDeduceBtn.addEventListener('click', () => setPracticeMode('deduce'));
 
     optPalette1Btn.addEventListener('click', () => {
       settings.optPalette = 1;
@@ -2356,31 +2270,12 @@
       }
 
       const gap = activeGaps[activeGapIndex];
-      const distractors = gap.options.slice(1);
-
-      if (settings.practiceMode === 'deduce') {
-        const cues = shuffle(distractors);
-        cues.forEach(cueText => {
-          const item = document.createElement('div');
-          item.className = 'cue-item';
-          item.textContent = cueText;
-          optionsInner.appendChild(item);
-        });
-        return;
-      }
-
-      const pickedDistractors = shuffle(distractors).slice(0, 2);
-      const shuffled = shuffle([gap.correct, ...pickedDistractors]);
-      shuffled.forEach(optText => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'opt-btn';
-        btn.textContent = optText;
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          chooseOption(btn);
-        });
-        optionsInner.appendChild(btn);
+      const cues = shuffle(gap.options.slice(1));
+      cues.forEach(cueText => {
+        const item = document.createElement('div');
+        item.className = 'cue-item';
+        item.textContent = cueText;
+        optionsInner.appendChild(item);
       });
     }
 
@@ -2395,29 +2290,6 @@
         top: Math.max(0, desiredTop),
         behavior: smooth ? 'smooth' : 'auto'
       });
-    }
-
-    function chooseOption(btnEl) {
-      if (isWaiting || !activeDoc || activeGapIndex < 0) return;
-      const prog = getDocProgress(activeDoc.id, activeGaps.length);
-      prog.resolved.add(activeGapIndex);
-      justFilledIndex = activeGapIndex;
-      saveDocProgress(activeDoc.id, prog.resolved, activeGapIndex);
-
-      // Rellena siempre con la palabra correcta (neutro, sin verde/rojo)
-      renderDocument();
-      updateTopbar();
-
-      // Marca sutil únicamente con subrayado fino la opción elegida
-      isWaiting = true;
-      waitingStartedAt = Date.now();
-      optionsInner.classList.add('is-waiting');
-      btnEl.classList.add('is-chosen');
-
-      const holdMs = Math.max(400, Math.round(settings.holdSec * 1000));
-      waitingTimer = setTimeout(() => {
-        advanceAfterAnswer();
-      }, holdMs);
     }
 
     function revealDeduceAnswer() {
@@ -2473,7 +2345,7 @@
       }
     }
 
-    // Tocar un hueco en el texto salta a él; en modo Deducir, tocar el texto revela la palabra
+    // Tocar un hueco salta a él (si es el activo o se toca el texto, revela la palabra)
     readerScroll.addEventListener('click', (e) => {
       if (suppressNextClick || settings.readingMode || !activeDoc) return;
       if (isWaiting) {
@@ -2485,7 +2357,7 @@
       if (slot) {
         const idx = Number(slot.dataset.gap);
         if (Number.isInteger(idx)) {
-          if (settings.practiceMode === 'deduce' && idx === activeGapIndex) {
+          if (idx === activeGapIndex) {
             revealDeduceAnswer();
             return;
           }
@@ -2503,14 +2375,14 @@
           return;
         }
       }
-      if (settings.practiceMode === 'deduce' && activeGapIndex >= 0) {
+      if (activeGapIndex >= 0) {
         revealDeduceAnswer();
       }
     });
 
-    // En modo Deducir, tocar el panel inferior también revela por comodidad del pulgar
+    // Tocar el panel de pistas también revela por comodidad del pulgar
     optionsDock.addEventListener('click', (e) => {
-      if (suppressNextClick || settings.readingMode || !activeDoc || settings.practiceMode !== 'deduce') return;
+      if (suppressNextClick || settings.readingMode || !activeDoc) return;
       if (e.target.closest('.dock-complete-btn')) return;
       if (isWaiting) return;
       if (activeGapIndex >= 0) {
@@ -2583,13 +2455,13 @@
       }, 150);
     }
 
-    // Swipe → en práctica: volver al menú principal; Swipe ←: alternar Opciones / Deducir
+    // Swipe → en práctica: arrastre 1:1 para volver al menú principal
     let sTouchX = 0;
     let sTouchY = 0;
     let sLastX = 0;
     let sLastTime = 0;
     let sVx = 0;
-    let sDragMode = null; // null | 'home' | 'toggle-mode' | 'scroll'
+    let sDragMode = null; // null | 'home' | 'scroll'
 
     studyView.addEventListener('touchstart', (e) => {
       if (isTransitioning || settingsDrawer.classList.contains('open') || e.touches.length !== 1) return;
@@ -2617,29 +2489,21 @@
         if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.35) {
           sDragMode = 'home';
           studyView.style.transition = 'none';
-        } else if (dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.35 && !settings.readingMode) {
-          sDragMode = 'toggle-mode';
-          studyView.style.transition = 'none';
         } else {
           sDragMode = 'scroll';
         }
       }
 
-      if (sDragMode === 'home') {
-        e.preventDefault();
-        studyView.style.transform = `translateX(${Math.max(0, dx)}px)`;
-      } else if (sDragMode === 'toggle-mode') {
-        e.preventDefault();
-        studyView.style.transform = `translateX(${Math.min(0, dx) * 0.16}px)`;
-      }
+      if (sDragMode !== 'home') return;
+      e.preventDefault();
+      studyView.style.transform = `translateX(${Math.max(0, dx)}px)`;
     }, { passive: false });
 
     function finishStudySwipe(e) {
-      if (sDragMode !== 'home' && sDragMode !== 'toggle-mode') {
+      if (sDragMode !== 'home') {
         sDragMode = null;
         return;
       }
-      const mode = sDragMode;
       suppressNextClick = true;
       setTimeout(() => { suppressNextClick = false; }, 100);
       const t = e.changedTouches[0];
@@ -2647,21 +2511,6 @@
       const snapMs = 190;
       isTransitioning = true;
       studyView.style.transition = `transform ${snapMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-
-      if (mode === 'toggle-mode') {
-        const commitToggle = dx < -65 || sVx < -0.4;
-        studyView.style.transform = 'translateX(0)';
-        if (commitToggle) {
-          setPracticeMode(settings.practiceMode === 'deduce' ? 'options' : 'deduce', true);
-        }
-        setTimeout(() => {
-          studyView.style.transition = '';
-          studyView.style.transform = '';
-          sDragMode = null;
-          isTransitioning = false;
-        }, snapMs);
-        return;
-      }
 
       const commit = dx > 75 || sVx > 0.4;
       if (commit) {
@@ -2757,16 +2606,12 @@
         return;
       }
       if (settings.readingMode || isWaiting) return;
-      if (settings.practiceMode === 'deduce' && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         revealDeduceAnswer();
         return;
       }
-      if (e.key === '1' || e.key === '2' || e.key === '3') {
-        const btns = optionsInner.querySelectorAll('.opt-btn');
-        const idx = Number(e.key) - 1;
-        if (btns[idx]) btns[idx].click();
-      } else if (e.key === 'ArrowRight' && activeGaps.length) {
+      if (e.key === 'ArrowRight' && activeGaps.length) {
         const prog = getDocProgress(activeDoc.id, activeGaps.length);
         const nxt = findNextPendingIndex(activeGapIndex, prog.resolved);
         if (nxt >= 0) {

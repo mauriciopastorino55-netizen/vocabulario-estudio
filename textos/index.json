@@ -1,5 +1,12 @@
 [
   {
+    "id": "gh_sincronicidad-y-modernidad-tecnica",
+    "name": "Sincronicidad y modernidad técnica",
+    "file": "./textos/Sincronicidad y modernidad tecnica.md",
+    "folder": null,
+    "version": 1
+  },
+  {
     "id": "gh_entrevista-lectura-y-atencion",
     "name": "Entrevista: Lectura lenta y atención",
     "file": "./textos/Entrevista - Lectura y atencion.md",
