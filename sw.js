@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocabulario-estudio-v9';
+const CACHE_NAME = 'vocabulario-estudio-v10';
 const ASSETS = [
   './',
   './index.html',
