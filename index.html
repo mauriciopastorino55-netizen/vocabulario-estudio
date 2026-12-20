@@ -593,6 +593,10 @@
       padding-bottom: 34dvh;
     }
 
+    .study-view.cue-pos-floating .reader-inner {
+      line-height: max(var(--reader-lh), 2.25);
+    }
+
     .study-view.show-topbar .reader-scroll {
       padding-top: 18px;
     }
@@ -751,34 +755,37 @@
       opacity: 0.55;
     }
 
-    /* Cápsula flotante pegada al hueco activo (modo Flotante) */
+    /* Glosa interlineal entre renglones (modo Flotante) */
     .floating-cue {
       position: absolute;
       top: 0;
       left: 0;
       z-index: 8;
       max-width: calc(100% - 16px);
-      padding: 6px 13px;
-      border-radius: 10px;
+      padding: 1px 8px;
+      border-radius: 6px;
       background: linear-gradient(var(--cue-bg), var(--cue-bg)), var(--surface-elev);
       border: 1px solid var(--cue-border);
       color: var(--cue-text);
-      font-size: calc(var(--opt-size) * 0.92);
+      font-size: clamp(11.5px, calc(var(--reader-size) * 0.64), 16px);
       font-weight: 500;
-      line-height: 1.28;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
       pointer-events: none;
       user-select: none;
       -webkit-user-select: none;
       opacity: 0;
-      transform: translateY(3px);
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      transform: translateY(2px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
       visibility: hidden;
     }
 
     body.light .floating-cue {
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
     }
 
     .floating-cue.is-visible {
@@ -2381,7 +2388,10 @@
       const cueW = floatingCue.offsetWidth;
       const cueH = floatingCue.offsetHeight;
       const margin = 8;
-      const gapY = 7;
+
+      const cs = getComputedStyle(slot);
+      const lhPx = parseFloat(cs.lineHeight) || (settings.readerSize * Math.max(settings.lineHeight, 2.25));
+      const freeBand = Math.max(0, lhPx - firstRect.height);
 
       const slotTopInScroll = (firstRect.top - scRect.top) + readerScroll.scrollTop;
       const slotBottomInScroll = (firstRect.bottom - scRect.top) + readerScroll.scrollTop;
@@ -2391,9 +2401,9 @@
       const maxLeft = Math.max(margin, scRect.width - cueW - margin);
       left = Math.max(margin, Math.min(left, maxLeft));
 
-      let top = Math.round(slotTopInScroll - cueH - gapY);
-      if (top < 6) {
-        top = Math.round(slotBottomInScroll + gapY);
+      let top = Math.round(slotTopInScroll - (freeBand / 2) - (cueH / 2));
+      if (top < 4) {
+        top = Math.round(slotBottomInScroll + (freeBand / 2) - (cueH / 2));
       }
 
       floatingCue.style.left = `${left}px`;
